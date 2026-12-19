@@ -1,0 +1,8 @@
+/usr/local/bin/petemulator                    --  gen_context(system_u:object_r:petemulator_exec_t,s0)
+/etc/petemulator(/.*)?                            gen_context(system_u:object_r:petemulator_etc_t,s0)
+/etc/petemulator/tls(/.*)?                        gen_context(system_u:object_r:petemulator_cert_t,s0)
+/var/lib/petemulator(/.*)?                        gen_context(system_u:object_r:petemulator_var_lib_t,s0)
+/var/lib/private/petemulator(/.*)?                gen_context(system_u:object_r:petemulator_var_lib_t,s0)
+/var/lib/petemulator-acme(/.*)?                   gen_context(system_u:object_r:petemulator_acme_t,s0)
+/usr/lib/systemd/system/petemulator.*         --  gen_context(system_u:object_r:petemulator_unit_file_t,s0)
+/etc/systemd/system/petemulator.*             --  gen_context(system_u:object_r:petemulator_unit_file_t,s0)

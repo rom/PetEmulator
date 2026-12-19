@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload the PetEmulator TLS certificate (SIGHUP)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload petemulator.service

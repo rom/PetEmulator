@@ -1,0 +1,98 @@
+# SELinux policy module for the PetEmulator game server.
+# Build and install: deploy/selinux/build.sh   (needs selinux-policy-devel)
+#
+# Domain petemulator_t, entered from init (systemd) when it executes
+# /usr/local/bin/petemulator (petemulator_exec_t). The server may:
+#   * bind its TCP ports (petemulator_port_t, plus http_port_t for 80/443)
+#   * read its configuration (/etc/petemulator) and TLS files
+#   * manage its state (/var/lib/petemulator: scores.json)
+#   * read an ACME webroot labelled petemulator_acme_t
+# It may not execute anything, connect anywhere or read other services' data.
+policy_module(petemulator, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type petemulator_t;
+type petemulator_exec_t;
+init_daemon_domain(petemulator_t, petemulator_exec_t)
+
+type petemulator_etc_t;
+files_config_file(petemulator_etc_t)
+
+type petemulator_cert_t;
+files_type(petemulator_cert_t)
+
+type petemulator_var_lib_t;
+files_type(petemulator_var_lib_t)
+
+type petemulator_acme_t;
+files_type(petemulator_acme_t)
+
+# the game port (default 8080) and the optional redirect port:
+#   semanage port -a -t petemulator_port_t -p tcp 8080
+type petemulator_port_t;
+corenet_port(petemulator_port_t)
+
+type petemulator_unit_file_t;
+systemd_unit_file(petemulator_unit_file_t)
+
+########################################
+# Local policy
+########################################
+
+# The built-in sandbox: no_new_privs, Landlock, seccomp, capability drop,
+# privilege drop when started as root with -user.
+allow petemulator_t self:process { signal_perms setrlimit setcap getcap getsched };
+allow petemulator_t self:capability { net_bind_service setpcap setuid setgid chown fowner };
+dontaudit petemulator_t self:capability { dac_override dac_read_search sys_admin sys_resource };
+allow petemulator_t self:fifo_file rw_fifo_file_perms;
+allow petemulator_t self:unix_dgram_socket create_socket_perms;
+
+# network: listen only
+allow petemulator_t self:tcp_socket create_stream_socket_perms;
+corenet_tcp_bind_generic_node(petemulator_t)
+allow petemulator_t petemulator_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(petemulator_t)
+corenet_tcp_bind_http_cache_port(petemulator_t)
+corenet_sendrecv_all_client_packets(petemulator_t)
+
+# configuration, certificates, ACME challenges: read only
+read_files_pattern(petemulator_t, petemulator_etc_t, petemulator_etc_t)
+list_dirs_pattern(petemulator_t, petemulator_etc_t, petemulator_etc_t)
+read_files_pattern(petemulator_t, petemulator_cert_t, petemulator_cert_t)
+read_lnk_files_pattern(petemulator_t, petemulator_cert_t, petemulator_cert_t)
+list_dirs_pattern(petemulator_t, petemulator_cert_t, petemulator_cert_t)
+read_files_pattern(petemulator_t, petemulator_acme_t, petemulator_acme_t)
+list_dirs_pattern(petemulator_t, petemulator_acme_t, petemulator_acme_t)
+
+# state: scores.json (temporary file + rename)
+manage_files_pattern(petemulator_t, petemulator_var_lib_t, petemulator_var_lib_t)
+manage_dirs_pattern(petemulator_t, petemulator_var_lib_t, petemulator_var_lib_t)
+files_var_lib_filetrans(petemulator_t, petemulator_var_lib_t, { dir file })
+files_search_var_lib(petemulator_t)
+
+# its own binary (Go runtime reads /proc/self/exe and maps itself)
+allow petemulator_t petemulator_exec_t:file { map read open getattr execute };
+
+kernel_read_system_state(petemulator_t)
+kernel_read_kernel_sysctls(petemulator_t)
+kernel_read_net_sysctls(petemulator_t)
+dev_read_urand(petemulator_t)
+dev_read_rand(petemulator_t)
+dev_rw_null(petemulator_t)
+dev_read_sysfs(petemulator_t)
+files_read_etc_files(petemulator_t)
+miscfiles_read_localization(petemulator_t)
+fs_getattr_all_fs(petemulator_t)
+auth_read_passwd(petemulator_t)
+logging_send_syslog_msg(petemulator_t)
+
+# certificates labelled cert_t, e.g. /etc/letsencrypt used in place
+optional_policy(`
+	miscfiles_read_generic_certs(petemulator_t)
+')
+
+# Deliberately absent: execute_no_trans on anything (the server never runs
+# programs) and name_connect (it never opens outgoing connections).

@@ -1,0 +1,25 @@
+# Drop-in: serve HTTPS on port 443 directly, with an HTTP->HTTPS redirect
+# (and ACME http-01 challenges) on port 80.
+#
+# Install:
+#   sudo mkdir -p /etc/systemd/system/petemulator.service.d
+#   sudo cp deploy/systemd/petemulator-port443.conf.example \
+#           /etc/systemd/system/petemulator.service.d/port443.conf
+#   sudo systemctl daemon-reload && sudo systemctl restart petemulator
+#
+# Certificates: scripts/letsencrypt.sh -d game.example.com -w /var/lib/petemulator-acme
+# The environment variables override /etc/petemulator/config.json.
+[Service]
+Environment=PETEMULATOR_PORT=443
+Environment=PETEMULATOR_TLS_CERT=/etc/petemulator/tls/fullchain.pem
+Environment=PETEMULATOR_TLS_KEY=/etc/petemulator/tls/privkey.pem
+Environment=PETEMULATOR_HTTP_REDIRECT_PORT=80
+Environment=PETEMULATOR_ACME_WEBROOT=/var/lib/petemulator-acme
+ReadOnlyPaths=-/var/lib/petemulator-acme
+# binding ports below 1024 needs CAP_NET_BIND_SERVICE (dropped after bind)
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+# an empty assignment resets the list from the main unit
+SocketBindAllow=
+SocketBindAllow=tcp:80
+SocketBindAllow=tcp:443

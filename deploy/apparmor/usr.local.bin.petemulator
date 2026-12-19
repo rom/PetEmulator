@@ -1,0 +1,61 @@
+# AppArmor profile for the PetEmulator game server
+# (Debian, Ubuntu, SUSE).
+# Install:  sudo cp deploy/apparmor/usr.local.bin.petemulator /etc/apparmor.d/
+#           sudo apparmor_parser -r /etc/apparmor.d/usr.local.bin.petemulator
+# Debug:    sudo aa-complain petemulator ; journalctl -k | grep apparmor
+abi <abi/3.0>,
+include <tunables/global>
+
+profile petemulator /usr/local/bin/petemulator flags=(enforce) {
+  include <abstractions/base>
+  include <abstractions/nameservice>
+
+  # binding ports < 1024 before the capability drop; privilege drop when
+  # started as root with -user; the built-in sandbox
+  capability net_bind_service,
+  capability setpcap,
+  capability setuid,
+  capability setgid,
+  capability chown,
+  capability fowner,
+
+  network inet stream,
+  network inet6 stream,
+  network unix dgram,
+  signal (receive) peer=unconfined,
+  signal (send, receive) peer=petemulator,
+
+  /usr/local/bin/petemulator mr,
+
+  # configuration and certificates (read only)
+  /etc/petemulator/ r,
+  /etc/petemulator/** r,
+  /etc/letsencrypt/live/** r,
+  /etc/letsencrypt/archive/** r,
+  /var/lib/petemulator-acme/ r,
+  /var/lib/petemulator-acme/** r,
+
+  # state (scores.json, written via a temporary file and rename)
+  owner /var/lib/petemulator/ rw,
+  owner /var/lib/petemulator/** rwk,
+  owner /var/lib/private/petemulator/ rw,
+  owner /var/lib/private/petemulator/** rwk,
+
+  # optional client served from disk (-static-dir)
+  /usr/local/share/petemulator/ r,
+  /usr/local/share/petemulator/** r,
+
+  /etc/localtime r,
+  /usr/share/zoneinfo/** r,
+  /dev/null rw,
+  /dev/urandom r,
+  /proc/sys/net/core/somaxconn r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner @{PROC}/@{pid}/** r,
+
+  deny /** x,
+  deny ptrace,
+  deny mount,
+  deny /proc/sys/kernel/** w,
+  deny @{HOME}/** rwx,
+}

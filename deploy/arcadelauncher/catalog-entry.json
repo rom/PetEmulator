@@ -1,0 +1,107 @@
+{
+  "id": "petemulator",
+  "title": "PetEmulator",
+  "tagline": "Be the pet. Cause the chaos.",
+  "description": "A gloriously silly 3D pet sandbox in the browser: be a goat, sheep, cat, kitten, dog, puppy or frog and headbutt, bark and ragdoll your way through 40 levels of food hunts, friend finding, escapes from animal control and angry neighbours, kids with pet candy and quirky quizzes, with bosses every 10 levels, a megaboss at level 40 and six difficulties from Super Easy to Insane.",
+  "genre": "Action sandbox",
+  "color": "#7ed957",
+  "cover": "petemulator.jpg",
+  "players": "1",
+  "tags": [
+    "3D",
+    "7 pets",
+    "40 levels",
+    "bosses",
+    "6 difficulties",
+    "gamepad"
+  ],
+  "command": "petemulator",
+  "args": [
+    "-listen",
+    "{address}",
+    "-port",
+    "{port}",
+    "-data-dir",
+    "{data}",
+    "-trusted-proxies",
+    "127.0.0.1/32,::1/128"
+  ],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": [
+      "/api/scores?difficulty=all"
+    ],
+    "list": "scores",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    {
+      "keys": "W A S D / Arrows",
+      "action": "Move"
+    },
+    {
+      "keys": "Mouse",
+      "action": "Look around"
+    },
+    {
+      "keys": "Space",
+      "action": "Jump"
+    },
+    {
+      "keys": "Shift",
+      "action": "Sprint"
+    },
+    {
+      "keys": "E",
+      "action": "Action (headbutt, bark, meow, croak...)"
+    },
+    {
+      "keys": "Q",
+      "action": "Special move"
+    },
+    {
+      "keys": "F",
+      "action": "Lick / grab"
+    },
+    {
+      "keys": "R",
+      "action": "Ragdoll"
+    },
+    {
+      "keys": "V",
+      "action": "Camera: first person / follow"
+    },
+    {
+      "keys": "1 2 3",
+      "action": "Quiz answers"
+    },
+    {
+      "keys": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "keys": {
+    "up": "KeyW",
+    "down": "KeyS",
+    "left": "KeyA",
+    "right": "KeyD",
+    "a": "Space",
+    "b": "KeyE",
+    "x": "KeyQ",
+    "y": "KeyV",
+    "start": "Enter",
+    "select": "Escape"
+  },
+  "source": {
+    "repo": "https://github.com/rom/PetEmulator",
+    "build": "make build",
+    "install": [
+      "bin/petemulator:petemulator"
+    ]
+  }
+}
