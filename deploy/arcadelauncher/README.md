@@ -10,8 +10,8 @@ on its own.
 1. Append the object in [`catalog-entry.json`](catalog-entry.json) to the
    `games` array of the launcher's `configs/arcade.json` (or
    `/etc/arcade/config.json` on an installed launcher).
-2. Put a cover image named `petemulator.jpg` into the launcher's
-   `web/img/covers/` (same size as the other covers), or change `cover`.
+2. Copy the cover image [`petemulator.jpg`](petemulator.jpg) (960×600) into
+   the launcher's `web/img/covers/`, or change `cover`.
 3. Build and install the game binary with the launcher's tooling:
 
    ```sh
@@ -71,8 +71,8 @@ game's same-origin check for score submissions compares against, and adding
   launcher.
 * **Gamepad**: `nativeGamepad: true` because the client reads the Gamepad
   API itself; the `keys` map is used by the launcher's virtual buttons
-  (touch/keyboard remapping): A = Space (jump), B = E (action),
-  X = Q (special), Y = V (camera), Start = Enter, Select = Escape.
+  (touch/keyboard remapping): A = Space (jump), B = J (attack),
+  X = Q (special), Y = E (talk/use), Start = Enter, Select = Escape.
 * **Options**: anything from `petemulator -h` can be appended to `args`,
   e.g. `"-default-difficulty", "hard"`, `"-default-pet", "frog"`,
   `"-start-level-unlocked", "40"` (demo mode: every level unlocked) or

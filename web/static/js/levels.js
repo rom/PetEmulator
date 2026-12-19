@@ -111,7 +111,7 @@ const OBJ_TEXT = {
   escape: (f, o) => `Animal Control is here! Don't get netted for ${o.seconds} seconds.`,
   flee: (f, o) => `You annoyed the neighbour. Run to ${o.whereName} before they catch you!`,
   quiz: (f, o) => `Find Professor Quizzleworth and answer ${o.need} of ${o.count} questions right.`,
-  friend: (f, o) => `Round up ${o.count} ${f.friends} and lead them to ${o.whereName}.`,
+  friend: (f, o) => (o.count === 1 ? `Round up one of the ${f.friends} and lead it to ${o.whereName}.` : `Round up ${o.count} ${f.friends} and lead them to ${o.whereName}.`),
   deliver: (f, o) => `Get ${o.itemName} from the ${o.fromName} and bring it to the ${o.toName}. ${o.quip}`,
   push: (f, o) => `Push the giant ${o.object} into the goal. Sports!`,
   chaos: (f, o) => `${o.flavour}: cause ${o.points.toLocaleString('en-US')} points of chaos.`,
