@@ -74,6 +74,7 @@ var options = []option{
 	{"default-difficulty", gGame, "preselected difficulty: " + strings.Join(Difficulties, ", "), func(c *Config) flag.Value { return (*strVal)(&c.DefaultDifficulty) }},
 	{"default-pet", gGame, "preselected pet: " + strings.Join(Pets, ", "), func(c *Config) flag.Value { return (*strVal)(&c.DefaultPet) }},
 	{"default-camera", gGame, "initial camera: follow (third person) or fpv (first person)", func(c *Config) flag.Value { return (*strVal)(&c.DefaultCamera) }},
+	{"default-language", gGame, "client language: auto (from the browser), en (English) or sv (Swedish)", func(c *Config) flag.Value { return (*strVal)(&c.DefaultLanguage) }},
 	{"start-level-unlocked", gGame, "levels 1..N are unlocked for new players, 1-40 (40 = demo mode)", func(c *Config) flag.Value { return (*intVal)(&c.StartLevelUnlocked) }},
 	{"music", gGame, "music enabled by default", func(c *Config) flag.Value { return (*boolVal)(&c.Music) }},
 	{"sfx", gGame, "sound effects enabled by default", func(c *Config) flag.Value { return (*boolVal)(&c.SFX) }},

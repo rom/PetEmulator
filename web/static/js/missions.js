@@ -5,10 +5,11 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { audio } from './audio.js';
 import { makeProp } from './world.js';
-import { pickQuestions, RIGHT_LINES, WRONG_LINES } from './quiz.js';
+import { pickQuestions, rightLines, wrongLines } from './quiz.js';
 import { Boss } from './bosses.js';
 import { tex } from './textures.js';
-import { TAU } from './util.js';
+import { TAU, fmtNum } from './util.js';
+import { t, list } from './i18n.js';
 
 function std(color, o = {}) { return new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...o }); }
 
@@ -155,7 +156,7 @@ class Collect extends Objective {
       }
     }
   }
-  progress() { return `${this.got}/${this.spec.count}`; }
+  progress() { return t('missions.collectProgress', { n: this.got, total: this.spec.count }); }
   target() {
     const pp = this.game.player.body.pos;
     let best = null, bd = Infinity;
@@ -167,7 +168,7 @@ class Collect extends Objective {
 
 class Chaos extends Objective {
   start() { this.base = this.game.chaos; }
-  progress() { return `${Math.min(this.spec.points, Math.round(this.game.chaos - this.base)).toLocaleString('en-US')}/${this.spec.points.toLocaleString('en-US')}`; }
+  progress() { return t('missions.collectProgress', { n: fmtNum(Math.min(this.spec.points, Math.round(this.game.chaos - this.base))), total: fmtNum(this.spec.points) }); }
   update() { if (this.game.chaos - this.base >= this.spec.points) this.finish(); }
   target() {
     // point at the nearest explosive barrel, as a hint
@@ -181,7 +182,7 @@ class Chaos extends Objective {
 class Beg extends Objective {
   start() {
     const g = this.game;
-    this.kid = g.spawnNPC('kid', this.spot(null, 15, 40), { state: 'idle', lines: ['Do a trick! Do a trick!', `I have ${g.levelFlavour.candy}! Only for GOOD animals.`, 'Can you spin? Spin for me!', 'Awwww… do it again!'] });
+    this.kid = g.spawnNPC('kid', this.spot(null, 15, 40), { state: 'idle', lines: list('missions.beg.lines').map((l) => l.replace('{candy}', g.levelFlavour.candy)) });
     this.cleanup.push(() => { if (this.phase !== 'gone') this.kid.state = 'wander'; });
     this.tricks = 0;
     this.phase = 'tricks';
@@ -190,16 +191,16 @@ class Beg extends Objective {
   trick() {
     if (this.phase !== 'tricks') return;
     const g = this.game;
-    if (this.kid.pos.distanceTo(g.player.body.pos) > 6) { g.toast('Do your tricks closer to the kid!'); return; }
+    if (this.kid.pos.distanceTo(g.player.body.pos) > 6) { g.toast(t('missions.beg.closer')); return; }
     this.tricks++;
     this.kid.awww = 1.2;
-    this.kid.say(['Awww!', 'SO CUTE!', 'Again! Again!', 'Best. Pet. Ever.', 'I\'m gonna cry!'][Math.min(4, this.tricks - 1)], 1.8);
+    this.kid.say(list('missions.beg.reactions')[Math.min(4, this.tricks - 1)], 1.8);
     audio.sfx('aww', { pitch: 1.5 });
     g.fx.burst(this.kid.pos.clone().setY(1.6), 'hearts', 8);
-    g.addScore(150, 'Cute!', this.kid.pos);
+    g.addScore(150, t('missions.beg.cute'), this.kid.pos);
     if (this.tricks >= this.spec.tricks) {
       this.phase = 'candy';
-      this.kid.say('OK OK you can have it!', 2.5);
+      this.kid.say(t('missions.beg.share'), 2.5);
       this.kid.wave = 1.5;
       const m = itemMesh('candy');
       m.position.copy(this.kid.pos).add(new THREE.Vector3(0, 2, 0));
@@ -222,13 +223,13 @@ class Beg extends Objective {
         this.candy = null;
         audio.sfx('powerup');
         g.player.candyRush(6);
-        g.toast('PET CANDY! Sugar rush!', 'big');
-        g.addScore(400, 'Pet candy!', c.position);
+        g.toast(t('missions.beg.candyToast'), 'big');
+        g.addScore(400, t('missions.beg.candy'), c.position);
         this.finish();
       }
     }
   }
-  progress() { return this.phase === 'tricks' ? `${this.tricks}/${this.spec.tricks} tricks` : 'grab the candy!'; }
+  progress() { return this.phase === 'tricks' ? t('missions.beg.progressTricks', { n: this.tricks, total: this.spec.tricks }) : t('missions.beg.progressCandy'); }
   target() { return this.candy ? this.candy.position : this.kid.pos; }
 }
 
@@ -246,19 +247,19 @@ class Escape extends Objective {
       o.catcher = true;
       this.officers.push(o);
     }
-    g.toast('🚨 ANIMAL CONTROL! Run!', 'big');
+    g.toast(t('missions.escape.toast'), 'big');
     audio.sfx('honk');
   }
   update(dt) {
     this.left -= dt;
     if (Math.floor(this.left + dt) !== Math.floor(this.left) && this.left < 5 && this.left > 0) audio.sfx('tick');
     if (this.left <= 0) {
-      for (const o of this.officers) { o.state = 'wander'; o.alwaysChase = false; o.catcher = false; o.say('Shift\'s over. Lunch.', 3); }
-      this.game.addScore(600, 'Escaped!', this.game.player.body.pos);
+      for (const o of this.officers) { o.state = 'wander'; o.alwaysChase = false; o.catcher = false; o.say(t('missions.escape.shiftOver'), 3); }
+      this.game.addScore(600, t('missions.escape.escaped'), this.game.player.body.pos);
       this.finish();
     }
   }
-  progress() { return `${Math.ceil(Math.max(0, this.left))}s`; }
+  progress() { return t('missions.escape.progress', { n: Math.ceil(Math.max(0, this.left)) }); }
   target() { return null; }
   threats() { return this.officers.map((o) => o.pos); }
 }
@@ -275,19 +276,19 @@ class Flee extends Objective {
       const n = g.spawnNPC('neighbour', p, { state: 'chase' });
       n.alwaysChase = true;
       n.catcher = true;
-      n.say('GET OFF MY LAWN!', 3);
+      n.say(t('missions.flee.shout'), 3);
       this.chasers.push(n);
     }
     audio.sfx('hey', { pitch: 0.8 });
   }
   update() {
     if (this.game.player.body.pos.distanceTo(this.dest) < 3.5) {
-      for (const n of this.chasers) { n.state = 'wander'; n.alwaysChase = false; n.catcher = false; n.say('AND STAY OUT!', 3); }
-      this.game.addScore(500, 'Safe!', this.dest);
+      for (const n of this.chasers) { n.state = 'wander'; n.alwaysChase = false; n.catcher = false; n.say(t('missions.flee.stayOut'), 3); }
+      this.game.addScore(500, t('missions.flee.safe'), this.dest);
       this.finish();
     }
   }
-  progress() { return `${Math.round(this.game.player.body.pos.distanceTo(this.dest))} m`; }
+  progress() { return t('missions.distance', { n: Math.round(this.game.player.body.pos.distanceTo(this.dest)) }); }
   target() { return this.dest; }
   threats() { return this.chasers.map((o) => o.pos); }
 }
@@ -295,7 +296,7 @@ class Flee extends Objective {
 class Quiz extends Objective {
   start() {
     const g = this.game;
-    this.prof = g.spawnNPC('professor', this.spot(null, 12, 35), { state: 'idle', lines: ['Pop quiz! Come here! (Press E)', 'Knowledge awaits, small beast!', 'I have QUESTIONS.'] });
+    this.prof = g.spawnNPC('professor', this.spot(null, 12, 35), { state: 'idle', lines: list('missions.quiz.lines') });
     this.questions = null;
     this.right = 0;
   }
@@ -315,10 +316,10 @@ class Quiz extends Objective {
     const g = this.game;
     const q = this.questions[this.i];
     const ok = choice === q.correct;
-    if (ok) { this.right++; audio.sfx('right'); this.prof.say(g.rng.pick(RIGHT_LINES), 2.5); g.addScore(300, 'Smart!', this.prof.pos); g.fx.burst(this.prof.pos.clone().setY(2), 'confetti', 20); }
+    if (ok) { this.right++; audio.sfx('right'); this.prof.say(g.rng.pick(rightLines()), 2.5); g.addScore(300, t('missions.quiz.smart'), this.prof.pos); g.fx.burst(this.prof.pos.clone().setY(2), 'confetti', 20); }
     else {
       audio.sfx('wrong');
-      this.prof.say(g.rng.pick(WRONG_LINES), 2.5);
+      this.prof.say(g.rng.pick(wrongLines()), 2.5);
       // a wrong answer makes it rain rubber ducks
       for (let k = 0; k < 8; k++) makeProp(g, 'duck', g.player.body.pos.clone().add(new THREE.Vector3(g.rng.range(-4, 4), 12 + k, g.rng.range(-4, 4))), { awake: true });
     }
@@ -326,11 +327,11 @@ class Quiz extends Objective {
     if (this.i < this.questions.length) setTimeout(() => this.ask(), 700);
     else {
       g.ui.quizClose();
-      if (this.right >= this.spec.need) { g.toast(`Quiz passed: ${this.right}/${this.questions.length}!`, 'big'); this.prof.wave = 2; this.finish(); }
-      else { g.toast(`Only ${this.right}/${this.questions.length}. Talk to the professor to try again!`); this.prof.say('Study harder, fuzzball!', 3); this.questions = null; }
+      if (this.right >= this.spec.need) { g.toast(t('missions.quiz.passed', { right: this.right, total: this.questions.length }), 'big'); this.prof.wave = 2; this.finish(); }
+      else { g.toast(t('missions.quiz.failed', { right: this.right, total: this.questions.length })); this.prof.say(t('missions.quiz.study'), 3); this.questions = null; }
     }
   }
-  progress() { return this.questions ? `${this.right} right` : 'find the professor'; }
+  progress() { return this.questions ? t('missions.quiz.progressRight', { n: this.right }) : t('missions.quiz.progressFind'); }
   target() { return this.prof.pos; }
   finish() { super.finish(); this.game.ui.quizClose(); }
 }
@@ -341,7 +342,7 @@ class Friend extends Objective {
     this.friends = [];
     const tints = ['natural', 'gold', 'choc', 'pink', 'mint', 'midnight'];
     for (let i = 0; i < this.spec.count; i++) {
-      const f = g.spawnNPC('animal', this.spot(null, 15, 60), { animal: g.pet.id, tint: tints[(i + 1) % tints.length], state: 'idle', name: 'Friend' });
+      const f = g.spawnNPC('animal', this.spot(null, 15, 60), { animal: g.pet.id, tint: tints[(i + 1) % tints.length], state: 'idle', name: t('missions.friend.name') });
       f.root.scale.multiplyScalar(0.8);
       this.friends.push(f);
     }
@@ -357,20 +358,20 @@ class Friend extends Objective {
         f.state = 'follow';
         audio.sfx(g.pet.def.voice, { pitch: g.pet.def.pitch * 1.3 });
         g.fx.burst(f.pos.clone().setY(1), 'hearts', 10);
-        g.addScore(200, 'Friend found!', f.pos);
+        g.addScore(200, t('missions.friend.found'), f.pos);
       }
       if (f.state === 'follow') following++;
     }
     this.following = following;
-    if (following === this.friends.length && !this.mark) { this.mark = this.addMesh(marker('#ff8fc4')); this.mark.position.copy(this.dest); g.toast(`Everyone's here! Lead them to ${this.spec.whereName}.`); }
+    if (following === this.friends.length && !this.mark) { this.mark = this.addMesh(marker('#ff8fc4')); this.mark.position.copy(this.dest); g.toast(t('missions.friend.everyone', { where: this.spec.whereName })); }
     if (this.mark && pp.distanceTo(this.dest) < 4) {
       for (const f of this.friends) { f.state = 'idle'; f.follow = false; f.home.copy(this.dest); }
       g.fx.burst(this.dest.clone().setY(1), 'confetti', 40);
-      g.addScore(500, 'Home sweet home!', this.dest);
+      g.addScore(500, t('missions.friend.home'), this.dest);
       this.finish();
     }
   }
-  progress() { return `${this.following || 0}/${this.friends.length} friends`; }
+  progress() { return t('missions.friend.progress', { n: this.following || 0, total: this.friends.length }); }
   target() {
     if (this.mark) return this.dest;
     const pp = this.game.player.body.pos;
@@ -384,8 +385,8 @@ class Friend extends Objective {
 class Deliver extends Objective {
   start() {
     const g = this.game;
-    this.from = g.spawnNPC(this.spec.from, this.spot(null, 12, 40), { state: 'idle', lines: ['Psst! Over here! (Press E)', 'I need a favour, little animal.'] });
-    this.to = g.spawnNPC(this.spec.to, this.spot(this.from.pos, 25, 55), { state: 'idle', lines: ['Has anyone seen my delivery?', 'I\'m expecting something…'] });
+    this.from = g.spawnNPC(this.spec.from, this.spot(null, 12, 40), { state: 'idle', lines: list('missions.deliver.fromLines') });
+    this.to = g.spawnNPC(this.spec.to, this.spot(this.from.pos, 25, 55), { state: 'idle', lines: list('missions.deliver.toLines') });
     this.has = false;
     this.parcel = null;
   }
@@ -393,7 +394,7 @@ class Deliver extends Objective {
     const g = this.game;
     if (!this.has && npc === this.from) {
       this.has = true;
-      this.from.say(`Take ${this.spec.itemName} to the ${this.spec.toName}. Hurry!`, 3);
+      this.from.say(t('missions.deliver.take', { item: this.spec.itemName, to: this.spec.toName }), 3);
       this.parcel = itemMesh('parcel');
       this.parcel.userData.ring.visible = false;
       g.player.carry(this.parcel);
@@ -402,17 +403,17 @@ class Deliver extends Objective {
     }
     if (this.has && npc === this.to) {
       g.player.carry(null);
-      this.to.say('For ME? Oh you shouldn\'t have!', 3);
+      this.to.say(t('missions.deliver.thanks'), 3);
       this.to.wave = 2;
       g.fx.burst(this.to.pos.clone().setY(1.5), 'confetti', 30);
-      g.addScore(700, 'Delivered!', this.to.pos);
+      g.addScore(700, t('missions.deliver.delivered'), this.to.pos);
       audio.sfx('objective');
       this.finish();
       return true;
     }
     return false;
   }
-  progress() { return this.has ? `bring it to the ${this.spec.toName}` : `talk to the ${this.spec.fromName}`; }
+  progress() { return this.has ? t('missions.deliver.progressBring', { to: this.spec.toName }) : t('missions.deliver.progressTalk', { from: this.spec.fromName }); }
   target() { return this.has ? this.to.pos : this.from.pos; }
   finish() { super.finish(); this.game.player.carry(null); }
 }
@@ -439,12 +440,12 @@ class Push extends Objective {
       const g = this.game;
       g.fx.burst(this.goal.clone().setY(2), 'confetti', 50);
       audio.sfx('fanfare');
-      g.toast('GOOOOAAAL!', 'big');
-      g.addScore(800, 'GOAL!', this.goal);
+      g.toast(t('missions.push.goalToast'), 'big');
+      g.addScore(800, t('missions.push.goal'), this.goal);
       this.finish();
     }
   }
-  progress() { return `${Math.round(this.ball.pos.distanceTo(this.goal))} m to goal`; }
+  progress() { return t('missions.push.progress', { n: Math.round(this.ball.pos.distanceTo(this.goal)) }); }
   target() { return this.ball.pos.distanceTo(this.game.player.body.pos) > 6 ? this.ball.pos : this.goal; }
 }
 
@@ -452,7 +453,7 @@ class Reach extends Objective {
   start() {
     const g = this.game;
     if (this.spec.mode === 'friend') {
-      this.friend = g.spawnNPC('animal', this.spot(null, 30, 70), { animal: g.pet.id, tint: 'pink', state: 'idle', name: 'Bestie' });
+      this.friend = g.spawnNPC('animal', this.spot(null, 30, 70), { animal: g.pet.id, tint: 'pink', state: 'idle', name: t('missions.reach.bestie') });
       this.dest = this.friend.pos;
     } else {
       this.dest = this.landmark(this.spec.where);
@@ -474,18 +475,18 @@ class Reach extends Objective {
     if (g.player.body.pos.distanceTo(this.dest) < 3) {
       if (this.friend) { this.friend.state = 'follow'; g.fx.burst(this.dest.clone().setY(1), 'hearts', 16); audio.sfx(g.pet.def.voice, { pitch: g.pet.def.pitch * 1.2 }); }
       else g.fx.burst(this.dest.clone().setY(1), 'confetti', 30);
-      g.addScore(500, this.friend ? 'Bestie hug!' : 'Made it!', this.dest);
+      g.addScore(500, this.friend ? t('missions.reach.hug') : t('missions.reach.madeIt'), this.dest);
       this.finish();
     }
   }
-  progress() { return `${Math.round(this.game.player.body.pos.distanceTo(this.dest))} m`; }
+  progress() { return t('missions.distance', { n: Math.round(this.game.player.body.pos.distanceTo(this.dest)) }); }
   target() { return this.dest; }
 }
 
 class BossFight extends Objective {
   start() { this.boss = new Boss(this.game, this.spec.boss); this.game.boss = this.boss; }
   update(dt) { this.boss.update(dt); if (this.boss.hp <= 0 && this.boss.deadTime > 3) this.finish(); }
-  progress() { return `${Math.max(0, Math.ceil(this.boss.hp))} HP`; }
+  progress() { return t('missions.bossHp', { n: Math.max(0, Math.ceil(this.boss.hp)) }); }
   target() { return this.boss.pos; }
   finish() { super.finish(); this.boss.dispose(); this.game.boss = null; }
 }

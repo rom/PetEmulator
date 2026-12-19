@@ -1,15 +1,16 @@
 // Player settings (keys, look, sound, graphics) and progress, in localStorage.
 
+import { t, list } from './i18n.js';
+
 const KEY = 'petemulator.settings.v1';
 const PROGRESS = 'petemulator.progress.v1';
 
-export const ACTIONS = [
-  ['forward', 'Move forward'], ['back', 'Move back'], ['left', 'Move left'], ['right', 'Move right'],
-  ['jump', 'Jump'], ['sprint', 'Sprint'], ['attack', 'Attack (headbutt, bark…)'], ['special', 'Special ability'],
-  ['interact', 'Talk / interact'], ['grab', 'Lick / grab / throw'], ['trick', 'Do a cute trick'],
-  ['ragdoll', 'Ragdoll flop'], ['camera', 'Switch camera (FPV / follow)'], ['pause', 'Pause'],
-  ['answer1', 'Quiz answer 1'], ['answer2', 'Quiz answer 2'], ['answer3', 'Quiz answer 3'], ['answer4', 'Quiz answer 4'],
+// the remappable actions; their labels are in the catalogue under actions.*
+export const ACTION_IDS = [
+  'forward', 'back', 'left', 'right', 'jump', 'sprint', 'attack', 'special', 'interact', 'grab', 'trick',
+  'ragdoll', 'camera', 'pause', 'answer1', 'answer2', 'answer3', 'answer4',
 ];
+export const actionLabel = (id) => t(`actions.${id}`);
 
 export const DEFAULT_KEYS = {
   forward: ['KeyW', 'ArrowUp'], back: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
@@ -18,15 +19,8 @@ export const DEFAULT_KEYS = {
   answer1: ['Digit1'], answer2: ['Digit2'], answer3: ['Digit3'], answer4: ['Digit4'],
 };
 
-export const THEMES = [
-  ['sunny', 'Sunny Meadow'], ['midnight', 'Midnight Snack'], ['bubblegum', 'Bubblegum'],
-  ['retro', 'Retro Terminal'], ['carrot', 'Carrot Cake'], ['contrast', 'High Contrast'],
-];
-
-export const FUR_TINTS = [
-  ['natural', 'Natural'], ['gold', 'Golden'], ['choc', 'Chocolate'], ['midnight', 'Midnight'],
-  ['pink', 'Bubblegum pink'], ['mint', 'Mint'], ['rainbow', 'Disco rainbow'],
-];
+export const THEME_IDS = ['sunny', 'midnight', 'bubblegum', 'retro', 'carrot', 'contrast'];
+export const FUR_TINT_IDS = ['natural', 'gold', 'choc', 'midnight', 'pink', 'mint', 'rainbow'];
 
 const DEFAULTS = {
   keys: DEFAULT_KEYS,
@@ -47,6 +41,7 @@ const DEFAULTS = {
   uiScale: 1,
   minimap: true,
   touchControls: 'auto', // auto | on | off
+  language: 'auto', // auto | en | sv
   name: '',
   difficulty: '',
   pet: '',
@@ -85,15 +80,13 @@ export function applyServerDefaults(cfg) {
 
 export function keyLabel(code) {
   if (!code) return '—';
-  const map = {
-    Space: 'Space', ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', ControlLeft: 'L-Ctrl', ControlRight: 'R-Ctrl',
-    AltLeft: 'L-Alt', AltRight: 'R-Alt', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
-    Escape: 'Esc', Enter: 'Enter', Tab: 'Tab', Backspace: '⌫', Mouse0: 'Left click', Mouse1: 'Middle click', Mouse2: 'Right click',
-  };
-  if (map[code]) return map[code];
+  const arrows = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Backspace: '⌫' };
+  if (arrows[code]) return arrows[code];
+  const named = t(`keys.${code}`);
+  if (named !== `keys.${code}`) return named;
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
-  if (code.startsWith('Numpad')) return 'Num ' + code.slice(6);
+  if (code.startsWith('Numpad')) return t('keys.numpad', { k: code.slice(6) });
   return code;
 }
 
@@ -119,12 +112,9 @@ export function levelGains(level, diff) {
   };
 }
 
-const RANKS = [
-  [0, 'Fresh Hatchling'], [500, 'Lawn Menace'], [1500, 'Garden Gremlin'], [3500, 'Neighbourhood Legend'],
-  [7000, 'Certified Chaos Agent'], [12000, 'Supreme Snack Bandit'], [20000, 'Mythical Floof'], [32000, 'G.O.A.T.'],
-];
+const RANK_XP = [0, 500, 1500, 3500, 7000, 12000, 20000, 32000];
 export function rankFor(xp) {
-  let r = RANKS[0][1];
-  for (const [min, name] of RANKS) if (xp >= min) r = name;
-  return r;
+  let r = 0;
+  RANK_XP.forEach((min, i) => { if (xp >= min) r = i; });
+  return list('ranks')[r] || '';
 }

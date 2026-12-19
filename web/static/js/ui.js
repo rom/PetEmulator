@@ -3,6 +3,7 @@
 
 import { $, el, fmtTime, fmtNum } from './util.js';
 import { settings } from './settings.js';
+import { t } from './i18n.js';
 import { audio } from './audio.js';
 
 export class Hud {
@@ -40,7 +41,7 @@ export class Hud {
   objectives(list, active) {
     this.objList = list;
     this.objective.replaceChildren(
-      el('div', { class: 'obj-head', text: `Objective ${Math.min(active + 1, list.length)}/${list.length}` }),
+      el('div', { class: 'obj-head', text: t('hud.objective', { i: Math.min(active + 1, list.length), n: list.length }) }),
       ...list.map((o, i) => el('div', { class: 'obj' + (i < active ? ' done' : i === active ? ' active' : '') },
         el('span', { class: 'obj-check', text: i < active ? '✔' : i === active ? '➤' : '○' }),
         el('span', { class: 'obj-text', text: o.spec.text }),
@@ -66,10 +67,10 @@ export class Hud {
     this.timer.classList.toggle('urgent', game.timeLeft < 15);
     this.score.textContent = fmtNum(game.run.score + game.levelScore);
     const mult = 1 + Math.min(9, Math.floor(game.combo / 3)) * 0.5;
-    this.comboEl.textContent = game.combo > 2 ? `Combo ×${mult}` : '';
+    this.comboEl.textContent = game.combo > 2 ? t('hud.combo', { mult }) : '';
     const o = game.objectives[game.objIndex];
     if (o && this.progEl) this.progEl.textContent = o.progress();
-    this.fps.textContent = settings.showFps ? `${Math.round(game.fpsAvg)} fps` : '';
+    this.fps.textContent = settings.showFps ? t('hud.fps', { n: Math.round(game.fpsAvg) }) : '';
     $('#crosshair').classList.toggle('show', settings.camera === 'fpv');
     this.miniT -= dt;
     if (settings.minimap && this.miniT <= 0) { this.miniT = 0.1; this.drawMinimap(game); }

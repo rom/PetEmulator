@@ -12,6 +12,7 @@ import { audio } from './audio.js';
 import { makeProp } from './world.js';
 import { tex } from './textures.js';
 import { TAU, dampAngle, angleDiff } from './util.js';
+import { t } from './i18n.js';
 
 function std(color, o = {}) { return new THREE.MeshStandardMaterial({ color, roughness: 0.5, ...o }); }
 function add(parent, geo, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
@@ -34,7 +35,7 @@ function buildModel(id, rng) {
   if (id === 'chief') {
     const body = add(root, new THREE.BoxGeometry(5.6, 2.6, 2.8), std('#f4f4f4', { metalness: 0.3 }), 0, 1.9, 0);
     body.rotation.y = Math.PI / 2;
-    const side = add(root, new THREE.PlaneGeometry(5.2, 1.2), new THREE.MeshStandardMaterial({ map: labelTex('ANIMAL CONTROL', '#6b7d3a', '#ffffff') }), 1.41, 2, 0);
+    const side = add(root, new THREE.PlaneGeometry(5.2, 1.2), new THREE.MeshStandardMaterial({ map: labelTex(t('bosses.sign'), '#6b7d3a', '#ffffff') }), 1.41, 2, 0);
     side.rotation.y = Math.PI / 2;
     const side2 = side.clone(); side2.position.x = -1.41; side2.rotation.y = -Math.PI / 2; root.add(side2);
     add(root, new THREE.BoxGeometry(2.6, 1.2, 1.6), std('#bde0fe', { metalness: 0.4, roughness: 0.1 }), 0, 2.3, 2.3);
@@ -152,16 +153,16 @@ export class Boss {
   update(dt) {
     const g = this.game;
     const P = g.player.body.pos;
-    const t = g.time;
+    const now = g.time;
     // spinning bits
     for (const s of this.parts.spinners) s.rotation.x += dt * this.vel.length() * 0.8;
     if (this.parts.blade) this.parts.blade.rotation.y += dt * 25;
     if (this.parts.reel) this.parts.reel.rotation.x += dt * 8;
-    if (this.parts.siren) this.parts.siren.material.emissive.setHSL((Math.sin(t * 12) > 0 ? 0 : 0.62), 1, 0.5);
-    if (this.parts.hoses) for (const h of this.parts.hoses) h.chain.forEach((seg, i) => { if (i) seg.rotation.z = Math.sin(t * 3 + i * 0.7) * 0.35 * h.s; seg.rotation.x = Math.cos(t * 2.3 + i) * 0.2; });
-    if (this.parts.legs) { const w = this.vel.length() > 0.5 ? Math.sin(t * 6) * 0.4 : 0; this.parts.legs[0].rotation.x = w; this.parts.legs[1].rotation.x = -w; }
-    if (this.parts.bag) this.parts.bag.scale.setScalar(1 + (1 - this.hp / this.maxHp) * 0.5 + Math.sin(t * 4) * 0.04);
-    if (this.parts.human) { const a = this.parts.human.arms[0]; a.sh.rotation.set(-2.6 + Math.sin(t * 8) * 0.5, 0, 0); }
+    if (this.parts.siren) this.parts.siren.material.emissive.setHSL((Math.sin(now * 12) > 0 ? 0 : 0.62), 1, 0.5);
+    if (this.parts.hoses) for (const h of this.parts.hoses) h.chain.forEach((seg, i) => { if (i) seg.rotation.z = Math.sin(now * 3 + i * 0.7) * 0.35 * h.s; seg.rotation.x = Math.cos(now * 2.3 + i) * 0.2; });
+    if (this.parts.legs) { const w = this.vel.length() > 0.5 ? Math.sin(now * 6) * 0.4 : 0; this.parts.legs[0].rotation.x = w; this.parts.legs[1].rotation.x = -w; }
+    if (this.parts.bag) this.parts.bag.scale.setScalar(1 + (1 - this.hp / this.maxHp) * 0.5 + Math.sin(now * 4) * 0.04);
+    if (this.parts.human) { const a = this.parts.human.arms[0]; a.sh.rotation.set(-2.6 + Math.sin(now * 8) * 0.5, 0, 0); }
     // hurt flash
     if (this.hurtFlash > 0) { this.hurtFlash -= dt; this.root.visible = Math.floor(this.hurtFlash * 20) % 2 === 0; } else this.root.visible = true;
 
@@ -192,7 +193,7 @@ export class Boss {
         break;
       case 'windup':
         this.heading = dampAngle(this.heading, want, 6, dt);
-        this.root.position.y = Math.abs(Math.sin(t * 30)) * 0.15;
+        this.root.position.y = Math.abs(Math.sin(now * 30)) * 0.15;
         if (this.timer < 0) { this.state = 'charge'; this.timer = 2.2; this.chargeDir = new THREE.Vector3(Math.sin(this.heading), 0, Math.cos(this.heading)); }
         break;
       case 'charge':
@@ -206,7 +207,7 @@ export class Boss {
       case 'stunned':
         this.stun -= dt;
         if (Math.random() < dt * 10) g.fx.burst(this.pos.clone().setY(this.radius * 2.4), 'stars', 1);
-        this.root.rotation.z = Math.sin(t * 10) * 0.08;
+        this.root.rotation.z = Math.sin(now * 10) * 0.08;
         if (this.stun <= 0) { this.state = 'chase'; this.timer = 2; this.root.rotation.z = 0; }
         break;
     }
@@ -224,7 +225,7 @@ export class Boss {
       g.fx.burst(this.pos.clone().setY(2), 'stars', 20);
       audio.sfx('crash');
       audio.sfx('bonk', { pitch: 0.5 });
-      g.toast('Dizzy! Attack now!', '');
+      g.toast(t('bosses.dizzy'), '');
     }
     this.root.position.set(this.pos.x, this.state === 'windup' ? this.root.position.y : 0, this.pos.z);
     this.root.rotation.y = this.heading;
@@ -286,7 +287,7 @@ export class Boss {
       const m = g.spawnNPC(type, this.pos.clone().add(new THREE.Vector3(g.rng.range(-5, 5), 0, g.rng.range(-5, 5))), { state: 'chase', role: 'boss-minion' });
       m.alwaysChase = true;
       m.catcher = true;
-      m.say(this.id === 'vacuum' ? 'I serve the Overlord!' : 'Get that animal!', 2);
+      m.say(this.id === 'vacuum' ? t('bosses.minionMega') : t('bosses.minion'), 2);
       this.minions.push(m);
     }
   }
@@ -321,20 +322,20 @@ export class Boss {
     let dmg = amount;
     if (kind === 'attack' && this.state !== 'stunned' && this.state !== 'tired') {
       dmg *= 0.2;
-      g.toast('CLANG! Make it dizzy first!');
+      g.toast(t('bosses.clang'));
       audio.sfx('bonk', { pitch: 0.4 });
     } else audio.sfx('crash');
     this.hp -= dmg;
     this.hurtFlash = 0.4;
     g.fx.burst(this.pos.clone().setY(2.5), 'stars', 14);
-    g.addScore(Math.round(dmg * 200), dmg >= 1 ? 'BOSS HIT!' : 'Tink.', this.pos.clone().setY(3));
+    g.addScore(Math.round(dmg * 200), dmg >= 1 ? t('bosses.hit') : t('bosses.tink'), this.pos.clone().setY(3));
     g.ui.bossBar(this.def.name, Math.max(0, this.hp / this.maxHp));
     const frac = this.hp / this.maxHp;
     const newPhase = this.def.mega ? (frac < 0.33 ? 3 : frac < 0.66 ? 2 : 1) : (frac < 0.5 ? 2 : 1);
     if (newPhase !== this.phase) {
       this.phase = newPhase;
       audio.sfx('roar', { pitch: 0.6 + this.phase * 0.1 });
-      g.toast(this.def.mega ? (this.phase === 2 ? 'PHASE 2: SUCTION MODE ENGAGED' : 'PHASE 3: TURBO DUST APOCALYPSE') : 'The boss is ANGRY now!', 'boss');
+      g.toast(this.def.mega ? (this.phase === 2 ? t('bosses.phase2') : t('bosses.phase3')) : t('bosses.angry'), 'boss');
       g.fx.addShake(1);
       this.state = 'chase';
       this.stun = 0;
@@ -344,9 +345,9 @@ export class Boss {
       this.hp = 0;
       audio.sfx('explosion');
       audio.sfx('roar', { pitch: 1.5 });
-      g.toast(`${this.def.name} DEFEATED!`, 'boss');
+      g.toast(t('bosses.defeated', { name: this.def.name }), 'boss');
       g.ui.bossBar(null);
-      for (const m of this.minions) { m.state = 'flee'; m.alwaysChase = false; m.catcher = false; m.say('Every animal for themselves!', 3); }
+      for (const m of this.minions) { m.state = 'flee'; m.alwaysChase = false; m.catcher = false; m.say(t('bosses.flee'), 3); }
       for (const p of this.projectiles) g.scene.remove(p.mesh);
       this.projectiles = [];
       if (this.parts.human) this.parts.human.root.visible = true;

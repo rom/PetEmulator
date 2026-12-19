@@ -155,6 +155,7 @@ every environment variable.
 | `-default-difficulty` | `defaultDifficulty` | `PETEMULATOR_DEFAULT_DIFFICULTY` | `normal` | preselected difficulty: super-easy, easy, normal, hard, super-hard, insane |
 | `-default-pet` | `defaultPet` | `PETEMULATOR_DEFAULT_PET` | `goat` | preselected pet: goat, sheep, cat, kitten, dog, puppy, frog |
 | `-default-camera` | `defaultCamera` | `PETEMULATOR_DEFAULT_CAMERA` | `follow` | initial camera: follow (third person) or fpv (first person) |
+| `-default-language` | `defaultLanguage` | `PETEMULATOR_DEFAULT_LANGUAGE` | `auto` | client language: auto (from the browser), en (English) or sv (Swedish) |
 | `-start-level-unlocked` | `startLevelUnlocked` | `PETEMULATOR_START_LEVEL_UNLOCKED` | `1` | levels 1..N are unlocked for new players, 1-40 (40 = demo mode) |
 | `-music` | `music` | `PETEMULATOR_MUSIC` | `true` | music enabled by default |
 | `-sfx` | `sfx` | `PETEMULATOR_SFX` | `true` | sound effects enabled by default |
@@ -213,7 +214,7 @@ Notes:
 | Method and path | Description |
 |---|---|
 | `GET /healthz` | `ok` (liveness probe) |
-| `GET /api/config` | `{"title","version","defaultDifficulty","difficulties","pets","defaultPet","defaultCamera","music","sfx","levels","unlockedLevel","scoresPerTable","scoreSubmit","maxNameLength"}` |
+| `GET /api/config` | `{"title","version","defaultDifficulty","difficulties","pets","defaultPet","defaultCamera","defaultLanguage","languages","music","sfx","levels","unlockedLevel","scoresPerTable","scoreSubmit","maxNameLength"}` |
 | `GET /api/scores?difficulty=<id>` | `{"difficulty","scores":[{"name","score","level","pet","difficulty","xp","date"}]}`, best first, at most `scores-per-table` entries |
 | `GET /api/scores?difficulty=all` (or no parameter) | every table merged and sorted in `scores`, plus `"tables": {"<difficulty>": [...]}` |
 | `POST /api/scores` | body `{"name","score","level","pet","difficulty","xp","durationSec"}` (JSON, same origin); answer `{"accepted","rank","difficulty","scores"}` where `rank` is the 1-based place in that difficulty's table (0 = not placed) |

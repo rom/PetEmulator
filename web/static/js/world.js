@@ -17,10 +17,10 @@ const geoCache = new Map();
 function geo(key, make) { if (!geoCache.has(key)) geoCache.set(key, make()); return geoCache.get(key); }
 
 export const THEMES = {
-  suburb: { name: 'Maple Cul-de-sac', grass: '#63b33f', sky: ['#4f9ee8', '#cfe9ff'], fog: '#cfe9ff', sun: '#fff3d6', hemi: ['#d7ecff', '#5a7a3a'], music: 'suburb' },
-  farm: { name: 'Old McRonald\'s Farm', grass: '#86b844', sky: ['#5aa6e6', '#ffe9c4'], fog: '#f4e6c8', sun: '#ffe8b8', hemi: ['#fff1d6', '#7a6a3a'], music: 'farm' },
-  city: { name: 'Big Bark City', grass: '#4f9e3a', sky: ['#3d6fb6', '#ffc89a'], fog: '#e8c9b0', sun: '#ffd2a1', hemi: ['#ffe3c8', '#4a4a5a'], music: 'city' },
-  carnival: { name: 'Wacky Carnival & Space Port', grass: '#5aa845', sky: ['#2a1b5e', '#ff8a5c'], fog: '#c97a7a', sun: '#ffb38a', hemi: ['#ffc0a0', '#3a2a5a'], music: 'carnival' },
+  suburb: { grass: '#63b33f', sky: ['#4f9ee8', '#cfe9ff'], fog: '#cfe9ff', sun: '#fff3d6', hemi: ['#d7ecff', '#5a7a3a'], music: 'suburb' },
+  farm: { grass: '#86b844', sky: ['#5aa6e6', '#ffe9c4'], fog: '#f4e6c8', sun: '#ffe8b8', hemi: ['#fff1d6', '#7a6a3a'], music: 'farm' },
+  city: { grass: '#4f9e3a', sky: ['#3d6fb6', '#ffc89a'], fog: '#e8c9b0', sun: '#ffd2a1', hemi: ['#ffe3c8', '#4a4a5a'], music: 'city' },
+  carnival: { grass: '#5aa845', sky: ['#2a1b5e', '#ff8a5c'], fog: '#c97a7a', sun: '#ffb38a', hemi: ['#ffc0a0', '#3a2a5a'], music: 'carnival' },
 };
 
 // ----------------------------------------------------------------- sky --

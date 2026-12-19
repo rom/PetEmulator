@@ -40,6 +40,9 @@ var Pets = scores.Pets
 // Cameras are the camera modes of the client.
 var Cameras = []string{"follow", "fpv"}
 
+// Languages are the client's languages; "auto" picks one from the browser.
+var Languages = []string{"auto", "en", "sv"}
+
 // MaxLevel is the number of levels of the game (level 40 is the megaboss).
 const MaxLevel = scores.MaxLevel
 
@@ -148,6 +151,7 @@ type Config struct {
 	DefaultDifficulty  string `json:"defaultDifficulty"`
 	DefaultPet         string `json:"defaultPet"`
 	DefaultCamera      string `json:"defaultCamera"`
+	DefaultLanguage    string `json:"defaultLanguage"`
 	StartLevelUnlocked int    `json:"startLevelUnlocked"`
 	Music              bool   `json:"music"`
 	SFX                bool   `json:"sfx"`
@@ -196,6 +200,7 @@ func Default() *Config {
 		DefaultDifficulty:  "normal",
 		DefaultPet:         "goat",
 		DefaultCamera:      "follow",
+		DefaultLanguage:    "auto",
 		StartLevelUnlocked: 1,
 		Music:              true,
 		SFX:                true,
@@ -334,6 +339,9 @@ func (c *Config) Validate() error {
 	}
 	if !slices.Contains(Cameras, c.DefaultCamera) {
 		bad("default-camera: must be one of %s, not %q", strings.Join(Cameras, ", "), c.DefaultCamera)
+	}
+	if !slices.Contains(Languages, c.DefaultLanguage) {
+		bad("default-language: must be one of %s, not %q", strings.Join(Languages, ", "), c.DefaultLanguage)
 	}
 	if c.StartLevelUnlocked < 1 || c.StartLevelUnlocked > MaxLevel {
 		bad("start-level-unlocked: %d is out of range 1-%d", c.StartLevelUnlocked, MaxLevel)

@@ -12,7 +12,7 @@
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
-<canvas id="view" aria-label="Game view"></canvas>
+<canvas id="view" aria-label="Game view" data-i18n-attr="aria-label:meta.gameView"></canvas>
 <div id="fx-layer" aria-hidden="true"></div>
 
 <!-- loading -->
@@ -26,30 +26,31 @@
 <section id="title" class="screen">
   <div class="title-wrap">
     <div class="logo big"><span class="logo-pet">Pet</span><span class="logo-emu">Emulator</span></div>
-    <p class="tagline" id="tagline">Be the pet. Cause the chaos.</p>
-    <nav class="menu" aria-label="Main menu">
-      <button class="btn primary" data-go="select">▶ Play</button>
-      <button class="btn" data-go="scores">🏆 Top 10</button>
-      <button class="btn" data-go="settings">⚙ Settings</button>
-      <button class="btn" data-go="help">❓ How to play</button>
-      <button class="btn arcade-only" data-action="exit-arcade">⏏ Exit to arcade</button>
+    <p class="tagline" id="tagline" data-i18n="title.tagline">Be the pet. Cause the chaos.</p>
+    <nav class="menu" aria-label="Main menu" data-i18n-attr="aria-label:title.menu">
+      <button class="btn primary" data-go="select" data-i18n="title.play">▶ Play</button>
+      <button class="btn" data-go="scores" data-i18n="common.topTen">🏆 Top 10</button>
+      <button class="btn" data-go="settings" data-i18n="common.settings">⚙ Settings</button>
+      <button class="btn" data-go="help" data-i18n="title.help">❓ How to play</button>
+      <button class="btn arcade-only" data-action="exit-arcade" data-i18n="common.exitArcade">⏏ Exit to arcade</button>
     </nav>
   </div>
-  <p class="footer-note">Press <kbd>Enter</kbd> or tap Play. Best with headphones and a mild disregard for property.</p>
+  <div class="lang-switch" id="lang-switch" role="group" aria-label="Language / Språk"></div>
+  <p class="footer-note" data-i18n-html="title.footer">Press <kbd>Enter</kbd> or tap Play. Best with headphones and a mild disregard for property.</p>
 </section>
 
 <!-- pet + difficulty + level select -->
 <section id="select" class="screen panel-screen">
   <div class="panel wide">
-    <header class="panel-head"><button class="btn icon" data-go="title" aria-label="Back">←</button><h2>Choose your animal</h2></header>
-    <div class="pets" id="pet-list" role="radiogroup" aria-label="Pets"></div>
+    <header class="panel-head"><button class="btn icon" data-go="title" aria-label="Back" data-i18n-attr="aria-label:common.back">←</button><h2 data-i18n="select.heading">Choose your animal</h2></header>
+    <div class="pets" id="pet-list" role="radiogroup" aria-label="Pets" data-i18n-attr="aria-label:select.pets"></div>
     <div class="pet-info" id="pet-info"></div>
-    <h3>Difficulty</h3>
-    <div class="diffs" id="diff-list" role="radiogroup" aria-label="Difficulty"></div>
+    <h3 data-i18n="select.difficulty">Difficulty</h3>
+    <div class="diffs" id="diff-list" role="radiogroup" aria-label="Difficulty" data-i18n-attr="aria-label:select.difficulty"></div>
     <p class="diff-desc" id="diff-desc"></p>
-    <h3>Level <span class="muted" id="level-hint"></span></h3>
+    <h3><span data-i18n="select.level">Level</span> <span class="muted" id="level-hint"></span></h3>
     <div class="levels" id="level-list"></div>
-    <div class="row end"><button class="btn primary big" id="start-btn">Let's go! ▶</button></div>
+    <div class="row end"><button class="btn primary big" id="start-btn" data-i18n="select.start">Let's go! ▶</button></div>
   </div>
 </section>
 
@@ -62,7 +63,7 @@
     <ol class="obj-list" id="brief-objs"></ol>
     <div id="brief-muts"></div>
     <p class="muted" id="brief-meta"></p>
-    <div class="row end"><button class="btn" data-go="select">Back</button><button class="btn primary big" id="brief-go">GO! ▶</button></div>
+    <div class="row end"><button class="btn" data-go="select" data-i18n="common.back">Back</button><button class="btn primary big" id="brief-go" data-i18n="brief.go">GO! ▶</button></div>
   </div>
 </section>
 
@@ -70,7 +71,7 @@
 <section id="hud" class="hud" aria-live="polite">
   <div class="hud-top-left">
     <div class="hearts" id="hud-hearts"></div>
-    <div class="bar stamina"><div class="fill" id="hud-stamina"></div><span>Stamina</span></div>
+    <div class="bar stamina"><div class="fill" id="hud-stamina"></div><span data-i18n="hud.stamina">Stamina</span></div>
     <div class="hud-pet" id="hud-pet"></div>
   </div>
   <div class="hud-top-center">
@@ -80,7 +81,7 @@
   <div class="hud-top-right">
     <div class="score" id="hud-score">0</div>
     <div class="combo" id="hud-combo"></div>
-    <canvas id="minimap" width="200" height="200" aria-label="Map"></canvas>
+    <canvas id="minimap" width="200" height="200" aria-label="Map" data-i18n-attr="aria-label:meta.map"></canvas>
   </div>
   <div class="objective" id="hud-objective"></div>
   <div class="toasts" id="toasts"></div>
@@ -88,7 +89,7 @@
   <div class="crosshair" id="crosshair"></div>
   <div class="fps" id="fps"></div>
   <div class="flash" id="flash"></div>
-  <button class="btn icon pause-btn" data-action="pause" aria-label="Pause">⏸</button>
+  <button class="btn icon pause-btn" data-action="pause" aria-label="Pause" data-i18n-attr="aria-label:common.pause">⏸</button>
 </section>
 
 <!-- touch controls -->
@@ -110,25 +111,25 @@
 <!-- quiz -->
 <section id="quiz" class="screen panel-screen quiz">
   <div class="panel">
-    <p class="kicker">Professor Quizzleworth asks… <span id="quiz-count"></span></p>
+    <p class="kicker"><span data-i18n="quiz.asks">Professor Quizzleworth asks…</span> <span id="quiz-count"></span></p>
     <h2 id="quiz-q"></h2>
     <div class="answers" id="quiz-answers"></div>
-    <p class="muted">Press 1–4, click or tap.</p>
+    <p class="muted" data-i18n="quiz.hint">Press 1–4, click or tap.</p>
   </div>
 </section>
 
 <!-- pause -->
 <section id="pause" class="screen panel-screen">
   <div class="panel narrow">
-    <h2>Paused</h2>
+    <h2 data-i18n="pause.heading">Paused</h2>
     <p class="muted" id="pause-info"></p>
     <nav class="menu">
-      <button class="btn primary" data-action="resume">▶ Resume</button>
-      <button class="btn" data-action="settings-from-pause">⚙ Settings</button>
-      <button class="btn" data-action="help-from-pause">❓ Controls</button>
-      <button class="btn" data-action="restart">↻ Restart level</button>
-      <button class="btn" data-action="quit">⌂ Quit to menu</button>
-      <button class="btn arcade-only" data-action="exit-arcade">⏏ Exit to arcade</button>
+      <button class="btn primary" data-action="resume" data-i18n="pause.resume">▶ Resume</button>
+      <button class="btn" data-action="settings-from-pause" data-i18n="common.settings">⚙ Settings</button>
+      <button class="btn" data-action="help-from-pause" data-i18n="pause.controls">❓ Controls</button>
+      <button class="btn" data-action="restart" data-i18n="pause.restart">↻ Restart level</button>
+      <button class="btn" data-action="quit" data-i18n="pause.quit">⌂ Quit to menu</button>
+      <button class="btn arcade-only" data-action="exit-arcade" data-i18n="common.exitArcade">⏏ Exit to arcade</button>
     </nav>
   </div>
 </section>
@@ -136,21 +137,21 @@
 <!-- level complete -->
 <section id="complete" class="screen panel-screen">
   <div class="panel">
-    <p class="kicker">Level complete!</p>
+    <p class="kicker" data-i18n="complete.kicker">Level complete!</p>
     <h2 id="done-title"></h2>
     <div class="stats" id="done-stats"></div>
     <div class="gains" id="done-gains"></div>
-    <div class="row end"><button class="btn" data-action="quit-submit">Bank score &amp; quit</button><button class="btn primary big" id="next-btn">Next level ▶</button></div>
+    <div class="row end"><button class="btn" data-action="quit-submit" data-i18n="complete.bank">Bank score &amp; quit</button><button class="btn primary big" id="next-btn" data-i18n="complete.next">Next level ▶</button></div>
   </div>
 </section>
 
 <!-- level failed -->
 <section id="failed" class="screen panel-screen">
   <div class="panel">
-    <p class="kicker">Oh no!</p>
+    <p class="kicker" data-i18n="failed.kicker">Oh no!</p>
     <h2 id="fail-reason"></h2>
     <p id="fail-info"></p>
-    <div class="row end"><button class="btn" data-action="give-up">Give up</button><button class="btn primary big" id="retry-btn">Try again ↻</button></div>
+    <div class="row end"><button class="btn" data-action="give-up" data-i18n="failed.giveUp">Give up</button><button class="btn primary big" id="retry-btn" data-i18n="failed.retry">Try again ↻</button></div>
   </div>
 </section>
 
@@ -161,57 +162,57 @@
     <h2 id="go-score"></h2>
     <p id="go-info"></p>
     <form id="name-form" class="name-form" autocomplete="off">
-      <label for="name-input">Your name for the Top 10</label>
-      <div class="row"><input id="name-input" maxlength="16" required pattern=".*\S.*" placeholder="Goatman3000"><button class="btn primary" type="submit">Submit</button></div>
+      <label for="name-input" data-i18n="gameover.nameLabel">Your name for the Top 10</label>
+      <div class="row"><input id="name-input" maxlength="16" required pattern=".*\S.*" placeholder="Goatman3000" data-i18n-attr="placeholder:gameover.namePlaceholder"><button class="btn primary" type="submit" data-i18n="gameover.submit">Submit</button></div>
       <p class="muted" id="submit-status"></p>
     </form>
-    <div class="row end"><button class="btn" data-go="scores">🏆 Top 10</button><button class="btn primary" data-go="title">Main menu</button></div>
+    <div class="row end"><button class="btn" data-go="scores" data-i18n="common.topTen">🏆 Top 10</button><button class="btn primary" data-go="title" data-i18n="common.mainMenu">Main menu</button></div>
   </div>
 </section>
 
 <!-- top 10 -->
 <section id="scores" class="screen panel-screen">
   <div class="panel wide">
-    <header class="panel-head"><button class="btn icon" data-back aria-label="Back">←</button><h2>🏆 Top 10</h2></header>
+    <header class="panel-head"><button class="btn icon" data-back aria-label="Back" data-i18n-attr="aria-label:common.back">←</button><h2 data-i18n="common.topTen">🏆 Top 10</h2></header>
     <div class="tabs" id="score-tabs" role="tablist"></div>
-    <table class="score-table"><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Pet</th><th>Level</th><th>Date</th></tr></thead><tbody id="score-body"></tbody></table>
+    <table class="score-table"><thead><tr><th data-i18n="scores.rank">#</th><th data-i18n="scores.name">Name</th><th data-i18n="scores.score">Score</th><th data-i18n="scores.pet">Pet</th><th data-i18n="scores.level">Level</th><th data-i18n="scores.date">Date</th></tr></thead><tbody id="score-body"></tbody></table>
   </div>
 </section>
 
 <!-- settings -->
 <section id="settings" class="screen panel-screen">
   <div class="panel wide">
-    <header class="panel-head"><button class="btn icon" data-back aria-label="Back">←</button><h2>⚙ Settings</h2></header>
+    <header class="panel-head"><button class="btn icon" data-back aria-label="Back" data-i18n-attr="aria-label:common.back">←</button><h2 data-i18n="common.settings">⚙ Settings</h2></header>
     <div class="tabs" id="settings-tabs" role="tablist">
-      <button class="tab on" data-tab="controls">Controls</button>
-      <button class="tab" data-tab="look">Look &amp; themes</button>
-      <button class="tab" data-tab="sound">Sound</button>
-      <button class="tab" data-tab="graphics">Graphics</button>
-      <button class="tab" data-tab="gameplay">Gameplay</button>
+      <button class="tab on" data-tab="controls" data-i18n="settings.tabs.controls">Controls</button>
+      <button class="tab" data-tab="look" data-i18n="settings.tabs.look">Look &amp; themes</button>
+      <button class="tab" data-tab="sound" data-i18n="settings.tabs.sound">Sound</button>
+      <button class="tab" data-tab="graphics" data-i18n="settings.tabs.graphics">Graphics</button>
+      <button class="tab" data-tab="gameplay" data-i18n="settings.tabs.gameplay">Gameplay</button>
     </div>
     <div class="tab-body" id="settings-body"></div>
-    <div class="row end"><button class="btn" id="reset-settings">Reset to defaults</button><button class="btn primary" data-back>Done</button></div>
+    <div class="row end"><button class="btn" id="reset-settings" data-i18n="settings.reset">Reset to defaults</button><button class="btn primary" data-back data-i18n="common.done">Done</button></div>
   </div>
 </section>
 
 <!-- help -->
 <section id="help" class="screen panel-screen">
   <div class="panel wide">
-    <header class="panel-head"><button class="btn icon" data-back aria-label="Back">←</button><h2>How to play</h2></header>
+    <header class="panel-head"><button class="btn icon" data-back aria-label="Back" data-i18n-attr="aria-label:common.back">←</button><h2 data-i18n="help.heading">How to play</h2></header>
     <div class="help-grid">
       <div>
-        <h3>The idea</h3>
-        <p>Pick an animal and work through 40 levels in four worlds. Every level has objectives: find food, find a friend, find shelter or home, escape Animal Control, outrun an angry neighbour, charm a kid out of their pet candy, run errands for people and answer Professor Quizzleworth's questions. Every 10th level is a boss; level 40 is the megaboss.</p>
-        <p>Knocking things over earns <b>chaos points</b>. Chain them for combos. Explosive red barrels are your friends. Flips while ragdolling score big.</p>
-        <p>Winning a level raises your animal's <b>XP</b>, <b>stamina</b> and <b>strength</b>.</p>
-        <h3>Bosses</h3>
-        <p>Bosses charge at you. Dodge so they crash into walls: a dizzy boss takes full damage. Explosions and thrown props always hurt them.</p>
+        <h3 data-i18n="help.idea">The idea</h3>
+        <p data-i18n="help.ideaText">Pick an animal and work through 40 levels in four worlds. Every level has objectives: find food, find a friend, find shelter or home, escape Animal Control, outrun an angry neighbour, charm a kid out of their pet candy, run errands for people and answer Professor Quizzleworth's questions. Every 10th level is a boss; level 40 is the megaboss.</p>
+        <p data-i18n-html="help.chaosText">Knocking things over earns <b>chaos points</b>. Chain them for combos. Explosive red barrels are your friends. Flips while ragdolling score big.</p>
+        <p data-i18n-html="help.growText">Winning a level raises your animal's <b>XP</b>, <b>stamina</b> and <b>strength</b>.</p>
+        <h3 data-i18n="help.bosses">Bosses</h3>
+        <p data-i18n="help.bossText">Bosses charge at you. Dodge so they crash into walls: a dizzy boss takes full damage. Explosions and thrown props always hurt them.</p>
       </div>
       <div>
-        <h3>Controls</h3>
+        <h3 data-i18n="help.controls">Controls</h3>
         <table class="keys" id="help-keys"></table>
-        <p class="muted">Gamepad: left stick move, right stick look, A jump, B attack, X special, Y talk, LB grab, RB sprint, Back camera, Start pause.</p>
-        <p class="muted">Touch: left stick to move (push to the edge to sprint), drag the right side to look, buttons for everything else.</p>
+        <p class="muted" data-i18n="help.gamepad">Gamepad: left stick move, right stick look, A jump, B attack, X special, Y talk, LB grab, RB sprint, Back camera, Start pause.</p>
+        <p class="muted" data-i18n="help.touch">Touch: left stick to move (push to the edge to sprint), drag the right side to look, buttons for everything else.</p>
       </div>
     </div>
   </div>

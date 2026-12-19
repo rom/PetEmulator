@@ -10,10 +10,11 @@ import { FX } from './fx.js';
 import { makeObjective } from './missions.js';
 import { audio } from './audio.js';
 import { input } from './input.js';
-import { settings } from './settings.js';
 import { setAnisotropy, tex } from './textures.js';
 import { buildSnout, buildPet, PETS } from './pets.js';
-import { MUTATORS } from './levels.js';
+import { MUTATORS, flavourText } from './levels.js';
+import { t, list } from './i18n.js';
+import { settings, keyLabel } from './settings.js';
 import { rng, clamp, damp, TAU } from './util.js';
 
 const QUALITY = {
@@ -128,7 +129,7 @@ export class Game {
     this.run = run;
     this.diff = run.diff;
     this.rng = rng(level.n * 1337 + 7);
-    this.levelFlavour = { candy: { goat: 'goat candy', sheep: 'sheep candy', cat: 'catnip candy', kitten: 'kitty treats', dog: 'dog biscuits', puppy: 'puppy chow', frog: 'bug bonbons' }[run.pet] };
+    this.levelFlavour = flavourText(run.pet);
     this.props = [];
     this.npcs = [];
     this.boss = null;
@@ -281,7 +282,7 @@ export class Game {
       case 'cowrain': this.rain = { kind: 'cow', every: 4, t: 2 }; break;
       case 'melons': for (let i = 0; i < 25; i++) { const p = this.rng.pick(this.world.spots); makeProp(this, 'melon', p.clone().add(new THREE.Vector3(this.rng.range(-3, 3), 0, this.rng.range(-3, 3)))); } break;
     }
-    this.ui.toast(`${MUTATORS[id].name}: ${MUTATORS[id].desc}`, 'mutator');
+    this.ui.toast(t('mutators.toast', { name: MUTATORS[id].name, desc: MUTATORS[id].desc }), 'mutator');
   }
 
   spawnNPC(type, pos, opts = {}) {
@@ -335,7 +336,7 @@ export class Game {
     const F = melon ? 10 : 22;
     if (melon) { this.fx.burst(b.pos, 'splash', 20); this.fx.burst(b.pos, 'stars', 6); audio.sfx('splash'); this.fx.addShake(0.2); }
     else { this.fx.explosion(b.pos, 1); audio.sfx('explosion'); }
-    this.addChaos(melon ? 120 : 400, melon ? 'SPLAT!' : 'KABOOM!', b.pos, true);
+    this.addChaos(melon ? 120 : 400, melon ? t('play.splat') : t('play.kaboom'), b.pos, true);
     for (const o of this.physics.query(b.pos, R, (o) => o !== b && (o.kind === 'prop' || o.kind === 'npc'))) {
       const to = new THREE.Vector3().subVectors(o.pos, b.pos);
       const d = Math.max(0.5, to.length());
@@ -364,14 +365,14 @@ export class Game {
     this.fx.addShake(0.5);
     this.ui.flash();
     if (push) p.startRagdoll(push, 8, 1.3);
-    if (this.hearts <= 0) { this.hearts = 0; this.fail('Out of hearts! The humans won this round.'); }
+    if (this.hearts <= 0) { this.hearts = 0; this.fail(t('failed.outOfHearts')); }
   }
 
   onTrick() {
     const o = this.objectives[this.objIndex];
     if (o) o.trick();
     // tricks near people make them happy (score)
-    for (const n of this.npcs) if (!n.isAnimal && n.pos.distanceTo(this.player.body.pos) < 6 && n.awww <= 0) { n.awww = 1; n.say(this.rng.pick(['Aww!', 'Cute!', 'Good animal!', 'Did it just bow?']), 1.5); this.addScore(40, 'Cute!', n.pos); }
+    for (const n of this.npcs) if (!n.isAnimal && n.pos.distanceTo(this.player.body.pos) < 6 && n.awww <= 0) { n.awww = 1; n.say(this.rng.pick(list('play.trickLines')), 1.5); this.addScore(40, t('play.trick'), n.pos); }
   }
 
   interact() {
@@ -382,7 +383,7 @@ export class Game {
     const o = this.objectives[this.objIndex];
     if (o && o.interact(best)) return;
     if (best.isAnimal) { best.say(this.rng.pick(['*happy noises*', '*sniff sniff*', '*wags*']), 2); audio.sfx(this.pet.def.voice, { pitch: this.pet.def.pitch * 1.3 }); return; }
-    best.say(this.rng.pick(['What do you want, animal?', 'Shoo! Shoo!', 'Are you… talking to me?', 'I don\'t have any snacks. Probably.', 'Who\'s a good… whatever you are?', 'Go bother the mail carrier.']), 2.5);
+    best.say(this.rng.pick(list('npc.greet')), 2.5);
     audio.sfx(this.pet.def.voice, { pitch: this.pet.def.pitch });
   }
 
@@ -403,7 +404,7 @@ export class Game {
     if (this.objIndex >= this.objectives.length) { this.win(); return; }
     this.objectives[this.objIndex].start();
     this.ui.objectives(this.objectives, this.objIndex);
-    this.toast('Next: ' + this.objectives[this.objIndex].spec.text, 'objective');
+    this.toast(t('hud.next', { text: this.objectives[this.objIndex].spec.text }), 'objective');
   }
 
   win() {
@@ -485,7 +486,7 @@ export class Game {
 
     if (this.state === 'play') {
       this.timeLeft -= dt;
-      if (this.timeLeft <= 0) { this.timeLeft = 0; this.fail('Time\'s up! You got distracted by a butterfly.'); }
+      if (this.timeLeft <= 0) { this.timeLeft = 0; this.fail(t('failed.timeUp')); }
     }
     this.comboTimer -= dt;
     if (this.comboTimer <= 0) this.combo = 0;
@@ -498,7 +499,7 @@ export class Game {
       if (n.catcher && n.knocked <= 0 && n.stun <= 0 && n.awww <= 0 && this.player.ragdoll <= 0 && n.pos.distanceTo(this.player.body.pos) < n.radius + this.player.body.radius + 0.5) {
         const push = new THREE.Vector3().subVectors(this.player.body.pos, n.pos).setY(0).normalize().multiplyScalar(10).setY(7);
         n.stun = 2.2;
-        n.say(n.type === 'officer' ? 'GOTCHA! …wait.' : 'TAKE THAT!', 2);
+        n.say(n.type === 'officer' ? t('npc.gotcha') : t('npc.takeThat'), 2);
         if (n.type === 'officer') { audio.sfx('net'); this.player.netted(1.2); }
         this.hurtPlayer(1, push);
       }
@@ -533,11 +534,11 @@ export class Game {
     this.world.sky.position.copy(this.camera.position);
     this.fx.update(dt, this.camera, this.w, this.h);
     // waypoint arrow
-    const t = o && !o.done ? o.target() : null;
-    this.arrow.visible = !!t && settings.camera !== 'fpv' && this.state === 'play';
-    if (t) {
+    const tgt = o && !o.done ? o.target() : null;
+    this.arrow.visible = !!tgt && settings.camera !== 'fpv' && this.state === 'play';
+    if (tgt) {
       const size = this.player.scale * this.pet.def.size;
-      const dir = new THREE.Vector3(t.x - pp.x, 0, t.z - pp.z);
+      const dir = new THREE.Vector3(tgt.x - pp.x, 0, tgt.z - pp.z);
       const dist = dir.length();
       dir.normalize();
       const ring = 1.1 + size * 0.6 + Math.sin(this.time * 5) * 0.12;
@@ -545,7 +546,7 @@ export class Game {
       this.arrow.rotation.set(0, Math.atan2(dir.x, dir.z) + Math.PI, 0);
       this.arrow.scale.setScalar(Math.max(0.8, size) * (dist < 4 ? 0.6 : 1));
     }
-    this.ui.prompt(this.nearestInteract() ? 'Press E to talk' : null);
+    this.ui.prompt(this.nearestInteract() ? t('hud.pressTalk', { key: keyLabel(settings.keys.interact[0]) }) : null);
   }
 
   updateTraffic(dt) {
@@ -561,7 +562,7 @@ export class Game {
         const dir = c.along ? new THREE.Vector3(Math.sign(c.speed), 0, Math.sign(dz) || 1) : new THREE.Vector3(Math.sign(dx) || 1, 0, Math.sign(c.speed));
         audio.sfx('honk');
         this.player.startRagdoll(dir.multiplyScalar(14).setY(12), 14, 2.5);
-        this.addChaos(300, 'HIT AND RUN!', pp, true);
+        this.addChaos(300, t('play.hitAndRun'), pp, true);
       }
       for (const n of this.npcs) {
         if (n.knocked > 0) continue;
@@ -574,7 +575,7 @@ export class Game {
 
   toggleCamera() {
     settings.camera = settings.camera === 'fpv' ? 'follow' : 'fpv';
-    this.toast(settings.camera === 'fpv' ? 'First-person view' : 'Follow camera');
+    this.toast(settings.camera === 'fpv' ? t('hud.cameraFpv') : t('hud.cameraFollow'));
     audio.sfx('click');
   }
 

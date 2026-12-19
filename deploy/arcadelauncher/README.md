@@ -75,5 +75,7 @@ game's same-origin check for score submissions compares against, and adding
   X = Q (special), Y = E (talk/use), Start = Enter, Select = Escape.
 * **Options**: anything from `petemulator -h` can be appended to `args`,
   e.g. `"-default-difficulty", "hard"`, `"-default-pet", "frog"`,
-  `"-start-level-unlocked", "40"` (demo mode: every level unlocked) or
+  `"-start-level-unlocked", "40"` (demo mode: every level unlocked),
+  `"-default-language", "sv"` (Swedish for players who haven't picked a
+  language; the default `auto` follows the browser) or
   `"-music=false"`.

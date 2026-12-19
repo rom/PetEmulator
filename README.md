@@ -39,6 +39,8 @@ browser: phone, tablet, desktop or 4K TV.
   are no audio files to download.
 * **Settings**: key remapping, colour themes, fur tints, UI scale, graphics
   quality, FOV, sensitivity, invert-Y, volume, camera shake, minimap, FPS counter and a high-contrast theme.
+* **English and Swedish**, picked from the browser's language or chosen on the
+  title screen or in Settings. The i18n system makes adding languages easy.
 * **Responsive** layout and controls for touch, mouse, keyboard and gamepad.
 * **Hardened server**: Landlock, seccomp, dropped capabilities, a privilege
   drop, a strict CSP, a systemd sandbox, an SELinux policy and an AppArmor

@@ -147,7 +147,7 @@ func TestMethodsRejected(t *testing.T) {
 
 func TestConfigEndpoint(t *testing.T) {
 	_, h := newTestServer(t, "-start-level-unlocked", "40", "-music=false", "-default-pet", "frog",
-		"-default-camera", "fpv", "-default-difficulty", "insane", "-scores-per-table", "5", "-title", "Pets!")
+		"-default-camera", "fpv", "-default-language", "sv", "-default-difficulty", "insane", "-scores-per-table", "5", "-title", "Pets!")
 	rec := do(h, "GET", "/api/config", "", nil)
 	var c map[string]any
 	if err := json.Unmarshal(rec.Body.Bytes(), &c); err != nil {
@@ -155,7 +155,7 @@ func TestConfigEndpoint(t *testing.T) {
 	}
 	if c["unlockedLevel"] != 40.0 || c["music"] != false || c["sfx"] != true || c["version"] != "test" ||
 		c["defaultDifficulty"] != "insane" || c["title"] != "Pets!" || c["levels"] != 40.0 ||
-		c["defaultPet"] != "frog" || c["defaultCamera"] != "fpv" || c["scoresPerTable"] != 5.0 {
+		c["defaultPet"] != "frog" || c["defaultCamera"] != "fpv" || c["defaultLanguage"] != "sv" || c["scoresPerTable"] != 5.0 {
 		t.Fatalf("config %v", c)
 	}
 	var lists struct {

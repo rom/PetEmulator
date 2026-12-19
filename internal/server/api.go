@@ -21,6 +21,8 @@ type clientConfig struct {
 	Pets              []string `json:"pets"`
 	DefaultPet        string   `json:"defaultPet"`
 	DefaultCamera     string   `json:"defaultCamera"`
+	DefaultLanguage   string   `json:"defaultLanguage"`
+	Languages         []string `json:"languages"`
 	Music             bool     `json:"music"`
 	SFX               bool     `json:"sfx"`
 	Levels            int      `json:"levels"`
@@ -35,7 +37,7 @@ func (s *Server) handleConfig(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, clientConfig{
 		Title: c.Title, Version: s.version, DefaultDifficulty: c.DefaultDifficulty,
 		Difficulties: config.Difficulties, Pets: config.Pets, DefaultPet: c.DefaultPet,
-		DefaultCamera: c.DefaultCamera, Music: c.Music, SFX: c.SFX, Levels: config.MaxLevel,
+		DefaultCamera: c.DefaultCamera, DefaultLanguage: c.DefaultLanguage, Languages: config.Languages[1:], Music: c.Music, SFX: c.SFX, Levels: config.MaxLevel,
 		UnlockedLevel: c.StartLevelUnlocked, ScoresPerTable: c.ScoresPerTable,
 		ScoreSubmit: c.AllowScoreSubmit, MaxNameLength: scores.MaxNameLength,
 	})
