@@ -24,6 +24,7 @@
   "defaultDifficulty": "normal",
   "defaultPet": "goat",
   "defaultCamera": "follow",
+  "defaultLanguage": "auto",
   "startLevelUnlocked": 1,
   "music": true,
   "sfx": true,

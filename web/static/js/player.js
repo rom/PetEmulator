@@ -9,6 +9,7 @@ import { audio } from './audio.js';
 import { input } from './input.js';
 import { settings } from './settings.js';
 import { clamp, dampAngle, TAU } from './util.js';
+import { t, list } from './i18n.js';
 
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
@@ -111,7 +112,7 @@ export class Player {
     if (wishLen > 0.01) wish.normalize();
     let canSprint = !this.exhausted && this.stamina > 0;
     this.sprinting = input.down('sprint') && canSprint && wishLen > 0.2;
-    if (this.sprinting) { this.stamina -= dt * 18; if (this.stamina <= 0) { this.stamina = 0; this.exhausted = true; g.toast('Out of breath!'); } }
+    if (this.sprinting) { this.stamina -= dt * 18; if (this.stamina <= 0) { this.stamina = 0; this.exhausted = true; g.toast(t('play.outOfBreath')); } }
     else this.stamina = Math.min(this.maxStamina, this.stamina + dt * (this.grounded ? 14 : 6));
     if (this.exhausted && this.stamina > this.maxStamina * 0.3) this.exhausted = false;
 
@@ -162,7 +163,7 @@ export class Player {
         b.vel.y = Math.max(16, -preVy * 1.05);
         this.grounded = false;
         audio.sfx('boing', { pitch: 0.8 + Math.random() * 0.4 });
-        g.addChaos(30, 'Boing!', b.pos, false);
+        g.addChaos(30, t('play.boing'), b.pos, false);
       }
     } else this.airTime += dt;
     if (P.inWater(b.pos) && !this.wasInWater) { audio.sfx('splash'); g.fx.burst(b.pos.clone(), 'splash', 14); }
@@ -222,17 +223,17 @@ export class Player {
     if (speed > 8) { audio.sfx('land', { vol: Math.min(1, speed / 20) }); g.fx.burst(this.body.pos.clone().setY(0.1), 'dust', Math.min(16, Math.round(speed))); }
     if (this.slamPending) {
       this.slamPending = false;
-      this.shockwave(6, 18, 'Ground slam!');
+      this.shockwave(6, 18, t('play.groundSlam'));
       g.fx.addShake(0.6);
     }
-    if (this.specialKind === 'pounce') { this.specialKind = null; this.shockwave(3, 10, 'Pounce!'); }
+    if (this.specialKind === 'pounce') { this.specialKind = null; this.shockwave(3, 10, t('play.pounce')); }
   }
 
   awardAir() {
     const g = this.game;
     const flips = Math.floor(this.ragdollAngle / TAU);
-    if (flips >= 1) g.addChaos(flips * 150, flips === 1 ? 'Flip!' : flips === 2 ? 'Double flip!' : flips === 3 ? 'TRIPLE FLIP!' : `${flips}x MEGA FLIP!`, this.body.pos, true);
-    else if (this.airTime > 1.6) g.addChaos(Math.round(this.airTime * 80), 'Big air!', this.body.pos, true);
+    if (flips >= 1) g.addChaos(flips * 150, flips <= 3 ? t(`play.flip${flips}`) : t('play.flipN', { n: flips }), this.body.pos, true);
+    else if (this.airTime > 1.6) g.addChaos(Math.round(this.airTime * 80), t('play.bigAir'), this.body.pos, true);
     this.ragdollAngle = 0;
     this.airTime = 0;
   }
@@ -307,7 +308,7 @@ export class Player {
       if (npc.follow) return;
       npc.knock(imp.clone().divideScalar(1.2).setY(Math.max(5, imp.y)), 8);
       audio.sfx('hey', { pitch: 0.9 + Math.random() * 0.4 });
-      g.addChaos(250, label || g.rng.pick(['Bonk!', 'Yeet!', 'Human bowling!', 'Sorry not sorry!', 'Flattened!']), o.pos, true);
+      g.addChaos(250, label || g.rng.pick(list('play.hits')), o.pos, true);
       if (npc.catcher) npc.stun = 2.5;
       return;
     }
@@ -316,7 +317,7 @@ export class Player {
     o.lastHit = g.time;
     const elevated = o.pos.y > 1.3;
     const pts = (o.data.points || 25) * (elevated ? 3 : 1);
-    g.addChaos(pts, elevated && (this.id === 'cat' || this.id === 'kitten') ? 'Off the table!' : label, o.pos, !!label || elevated);
+    g.addChaos(pts, elevated && (this.id === 'cat' || this.id === 'kitten') ? t('play.offTable') : label, o.pos, !!label || elevated);
     if (o.data.explosive) setTimeout(() => g.explode(o), 350);
   }
 
@@ -341,7 +342,7 @@ export class Player {
     this.attackCd = 0.45;
     if (this.held) { this.throwHeld(); return; }
     switch (id) {
-      case 'goat': audio.sfx('whoosh', { pitch: 0.9 }); if (this.strike(2.3 * this.scale, 16, 0.3, 0.55, 'HEADBUTT!')) { audio.sfx('bonk'); g.fx.addShake(0.25); } break;
+      case 'goat': audio.sfx('whoosh', { pitch: 0.9 }); if (this.strike(2.3 * this.scale, 16, 0.3, 0.55, t('play.headbutt'))) { audio.sfx('bonk'); g.fx.addShake(0.25); } break;
       case 'sheep': audio.sfx('boing', { pitch: 1.3 }); this.shockwave(2.2 * this.scale, 11, null); g.fx.burst(this.body.pos.clone().setY(0.6), 'wool', 10); break;
       case 'cat': audio.sfx('whoosh', { pitch: 1.6 }); if (this.strike(1.9 * this.scale, 11, 0.2, 0.9, null)) audio.sfx('bonk', { pitch: 1.4 }); break;
       case 'kitten': audio.sfx('whoosh', { pitch: 2 }); if (this.strike(1.4 * this.scale, 8, 0.2, 0.9, null)) audio.sfx('bonk', { pitch: 1.8 }); break;
@@ -349,7 +350,7 @@ export class Player {
         audio.sfx('bark');
         this.body.vel.addScaledVector(this.forward(), 9);
         this.body.vel.y = Math.max(this.body.vel.y, 3);
-        if (this.strike(2 * this.scale, 14, 0.3, 0.5, 'TACKLE!')) audio.sfx('bonk');
+        if (this.strike(2 * this.scale, 14, 0.3, 0.5, t('play.tackle'))) audio.sfx('bonk');
         break;
       }
       case 'puppy': {
@@ -375,8 +376,8 @@ export class Player {
         }
         this.lickLen = best ? bd / 1.0 : range * 0.7;
         if (best) {
-          if (best.kind === 'prop') { best.impulse(_v.subVectors(this.body.pos, best.pos).setY(0).normalize().multiplyScalar(best.mass * 10).setY(best.mass * 6)); g.addChaos(40, 'Slurp!', best.pos, false); best.lastHit = g.time; }
-          else this.hitBody(best, _v.subVectors(best.pos, this.body.pos).setY(0).normalize().multiplyScalar(7).setY(4), 'Tongue slap!');
+          if (best.kind === 'prop') { best.impulse(_v.subVectors(this.body.pos, best.pos).setY(0).normalize().multiplyScalar(best.mass * 10).setY(best.mass * 6)); g.addChaos(40, t('play.slurp'), best.pos, false); best.lastHit = g.time; }
+          else this.hitBody(best, _v.subVectors(best.pos, this.body.pos).setY(0).normalize().multiplyScalar(7).setY(4), t('play.tongueSlap'));
         }
         if (g.boss && g.boss.pos.distanceTo(this.body.pos) < range + g.boss.radius) g.boss.hit(0.9 * this.power, this.body.pos, 'attack');
         break;
@@ -397,7 +398,7 @@ export class Player {
     const g = this.game;
     const cost = this.def.specialCost;
     if (this.specialT > 0) return;
-    if (this.stamina < cost) { g.toast('Not enough stamina!'); audio.sfx('wrong'); return; }
+    if (this.stamina < cost) { g.toast(t('play.noStamina')); audio.sfx('wrong'); return; }
     this.stamina -= cost;
     const b = this.body;
     switch (this.id) {
@@ -405,12 +406,12 @@ export class Player {
         this.specialKind = 'dash'; this.specialT = 0.7;
         b.vel.copy(this.forward().multiplyScalar(26 * Math.sqrt(this.scale))).setY(2);
         audio.sfx('bleat', { pitch: 0.8 }); audio.sfx('whoosh', { pitch: 0.6 });
-        g.toast('ROCKET RAM!', 'big');
+        g.toast(t('play.rocketRam'), 'big');
         break;
       case 'sheep':
         this.specialKind = 'roll'; this.specialT = 4.5;
         audio.sfx('baa', { pitch: 1.3 });
-        g.toast('WOOL BALL ROLL!', 'big');
+        g.toast(t('play.woolBall'), 'big');
         break;
       case 'cat':
         this.specialKind = 'pounce'; this.specialT = 1.2;
@@ -423,23 +424,23 @@ export class Player {
         audio.sfx('meow', { pitch: 2.2 }); audio.sfx('aww');
         g.fx.burst(b.pos.clone().setY(0.8), 'hearts', 30);
         let n = 0;
-        for (const npc of g.npcs) if (!npc.isAnimal && npc.pos.distanceTo(b.pos) < 16) { npc.awww = 4.5; npc.say(g.rng.pick(['AWWWWW!', 'I can\'t… it\'s too cute…', '*melts*', 'My heart!']), 3); n++; }
-        if (g.boss && g.boss.pos.distanceTo(b.pos) < 20) { g.boss.state = 'stunned'; g.boss.stun = 3; g.toast('Even the machine says "aww". Attack!', 'big'); }
-        g.addChaos(100 + n * 80, 'CUTE OVERLOAD!', b.pos, true);
+        for (const npc of g.npcs) if (!npc.isAnimal && npc.pos.distanceTo(b.pos) < 16) { npc.awww = 4.5; npc.say(g.rng.pick(list('play.cuteLines')), 3); n++; }
+        if (g.boss && g.boss.pos.distanceTo(b.pos) < 20) { g.boss.state = 'stunned'; g.boss.stun = 3; g.toast(t('play.bossAww'), 'big'); }
+        g.addChaos(100 + n * 80, t('play.cuteOverload'), b.pos, true);
         break;
       }
       case 'dog':
         this.specialT = 0.5;
         audio.sfx('bark', { pitch: 0.6, vol: 1.4 });
         g.fx.addShake(0.6);
-        this.shockwave(9 * this.scale, 20, 'MEGA BARK!');
+        this.shockwave(9 * this.scale, 20, t('play.megaBark'));
         for (const npc of g.npcs) if (!npc.isAnimal && npc.pos.distanceTo(b.pos) < 12 && npc.catcher) npc.stun = 3;
         if (g.boss && g.boss.state === 'charge') { g.boss.state = 'stunned'; g.boss.stun = 2; }
         break;
       case 'puppy':
         this.specialKind = 'zoomies'; this.specialT = 4.5;
         audio.sfx('yip', { pitch: 1.6 });
-        g.toast('ZOOMIES!', 'big');
+        g.toast(t('play.zoomies'), 'big');
         break;
       case 'frog':
         this.specialT = 0.3;
@@ -489,7 +490,7 @@ export class Player {
     best.data.upright = true;
     this.held = best;
     audio.sfx('chomp', { pitch: 1.4 });
-    g.addChaos(20, 'Lick!', best.pos, false);
+    g.addChaos(20, t('play.lick'), best.pos, false);
   }
   throwHeld(f = 1) {
     const o = this.held;

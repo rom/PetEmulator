@@ -142,6 +142,7 @@ func TestValidation(t *testing.T) {
 		"start-level-unlocked": {"-start-level-unlocked", "41"},
 		"default-pet":          {"-default-pet", "dragon"},
 		"default-camera":       {"-default-camera", "top"},
+		"default-language":     {"-default-language", "de"},
 		"tls-cert":             {"-tls-cert", "/x.pem"},
 		"http-redirect-port":   {"-http-redirect-port", "80"},
 		"trusted-proxies":      {"-trusted-proxies", "10.0.0.0/33"},

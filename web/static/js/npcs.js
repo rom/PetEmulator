@@ -7,6 +7,7 @@ import { makeBody } from './physics.js';
 import { buildPet } from './pets.js';
 import { tex } from './textures.js';
 import { TAU, lerp, dampAngle, clamp } from './util.js';
+import { t, list, has } from './i18n.js';
 
 function std(color, o = {}) { return new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o }); }
 function mesh(geo, mat, x, y, z, parent) {
@@ -22,19 +23,21 @@ const SKIN = ['#f1c7a5', '#e0ac85', '#c68863', '#8d5a3b', '#5c3a24', '#ffdbc0'];
 const HAIR = ['#2b1d14', '#6b3e1f', '#d9b35b', '#b23a1b', '#e8e2d5', '#1a1a1a', '#7a5c3a'];
 
 export const NPC_TYPES = {
-  kid: { name: 'Kid', scale: 0.62, shirt: ['#ff6b6b', '#4ecdc4', '#ffd166', '#a06cd5'], pants: '#3a5a98', speed: 3.4, prop: 'lollipop', hat: 'cap' },
-  neighbour: { name: 'Angry Neighbour', scale: 1, shirt: ['#8ecae6'], pants: '#6d597a', speed: 5.4, prop: 'broom', hat: 'curlers', robe: '#d9a7c7' },
-  officer: { name: 'Animal Control', scale: 1.02, shirt: ['#6b7d3a'], pants: '#3d4527', speed: 5.6, prop: 'net', hat: 'cap', capColor: '#3d4527' },
-  granny: { name: 'Granny', scale: 0.86, shirt: ['#c77dff', '#90be6d'], pants: '#6c757d', speed: 2.2, prop: 'cane', hat: 'bun', hair: '#e8e2d5' },
-  mailman: { name: 'Mail Carrier', scale: 1, shirt: ['#5e8bc0'], pants: '#2f3e5c', speed: 3.6, prop: 'bag', hat: 'cap', capColor: '#2f3e5c' },
-  farmer: { name: 'Farmer', scale: 1.04, shirt: ['#d62828', '#e76f51'], pants: '#3a6ea5', speed: 3.4, prop: 'pitchfork', hat: 'straw', overalls: true },
-  chef: { name: 'Chef', scale: 1, shirt: ['#ffffff'], pants: '#333333', speed: 3.2, prop: 'pan', hat: 'chef' },
-  clown: { name: 'Clown', scale: 1, shirt: ['#ffbe0b', '#fb5607'], pants: '#3a86ff', speed: 3.8, prop: 'balloon', hat: 'clown', nose: true },
-  professor: { name: 'Professor Quizzleworth', scale: 0.95, shirt: ['#7f5539'], pants: '#3d2b1f', speed: 2.4, prop: 'book', hat: 'mortar', glasses: true },
-  tourist: { name: 'Tourist', scale: 1, shirt: ['#06d6a0', '#ef476f', '#ffd166'], pants: '#e9c46a', speed: 3, prop: 'camera', hat: 'sun' },
-  astronaut: { name: 'Astronaut', scale: 1.05, shirt: ['#f1f1f1'], pants: '#e5e5e5', speed: 3, prop: null, hat: 'helmet' },
-  jogger: { name: 'Jogger', scale: 1, shirt: ['#00b4d8', '#ff006e'], pants: '#222', speed: 6.2, prop: null, hat: 'band' },
+  kid: { scale: 0.62, shirt: ['#ff6b6b', '#4ecdc4', '#ffd166', '#a06cd5'], pants: '#3a5a98', speed: 3.4, prop: 'lollipop', hat: 'cap' },
+  neighbour: { scale: 1, shirt: ['#8ecae6'], pants: '#6d597a', speed: 5.4, prop: 'broom', hat: 'curlers', robe: '#d9a7c7' },
+  officer: { scale: 1.02, shirt: ['#6b7d3a'], pants: '#3d4527', speed: 5.6, prop: 'net', hat: 'cap', capColor: '#3d4527' },
+  granny: { scale: 0.86, shirt: ['#c77dff', '#90be6d'], pants: '#6c757d', speed: 2.2, prop: 'cane', hat: 'bun', hair: '#e8e2d5' },
+  mailman: { scale: 1, shirt: ['#5e8bc0'], pants: '#2f3e5c', speed: 3.6, prop: 'bag', hat: 'cap', capColor: '#2f3e5c' },
+  farmer: { scale: 1.04, shirt: ['#d62828', '#e76f51'], pants: '#3a6ea5', speed: 3.4, prop: 'pitchfork', hat: 'straw', overalls: true },
+  chef: { scale: 1, shirt: ['#ffffff'], pants: '#333333', speed: 3.2, prop: 'pan', hat: 'chef' },
+  clown: { scale: 1, shirt: ['#ffbe0b', '#fb5607'], pants: '#3a86ff', speed: 3.8, prop: 'balloon', hat: 'clown', nose: true },
+  professor: { scale: 0.95, shirt: ['#7f5539'], pants: '#3d2b1f', speed: 2.4, prop: 'book', hat: 'mortar', glasses: true },
+  tourist: { scale: 1, shirt: ['#06d6a0', '#ef476f', '#ffd166'], pants: '#e9c46a', speed: 3, prop: 'camera', hat: 'sun' },
+  astronaut: { scale: 1.05, shirt: ['#f1f1f1'], pants: '#e5e5e5', speed: 3, prop: null, hat: 'helmet' },
+  jogger: { scale: 1, shirt: ['#00b4d8', '#ff006e'], pants: '#222', speed: 6.2, prop: null, hat: 'band' },
 };
+
+for (const id of Object.keys(NPC_TYPES)) Object.defineProperty(NPC_TYPES[id], 'name', { get: () => t(`npc.names.${id}`), enumerable: true });
 
 export function buildHuman(type, r) {
   const T = NPC_TYPES[type];
@@ -198,7 +201,7 @@ export class NPC {
     if (this.isAnimal) {
       this.model = buildPet(opts.animal, opts.tint || 'natural');
       this.root = this.model.root;
-      this.def = { name: opts.name || 'Friend', speed: 5, scale: 1 };
+      this.def = { name: opts.name || t('missions.friend.name'), speed: 5, scale: 1 };
     } else {
       this.model = buildHuman(type, game.rng);
       this.root = this.model.root;
@@ -276,7 +279,7 @@ export class NPC {
         this.body.pos.y = this.radius;
         this.root.rotation.set(0, this.heading, 0);
         if (this.role === 'boss-minion' || this.state === 'chase') this.stun = 0.6;
-        else if (!this.isAnimal) this.say(g.rng.pick(GETUP_LINES), 2.2);
+        else if (!this.isAnimal) this.say(g.rng.pick(list('npc.getup')), 2.2);
       }
       return;
     }
@@ -343,14 +346,14 @@ export class NPC {
         }
         if (this.bubbleCooldown < 0 && d < 14) {
           this.bubbleCooldown = g.rng.range(8, 16);
-          const lines = this.lines || IDLE_LINES[this.type] || IDLE_LINES.default;
+          const lines = this.lines || list(has(`npc.idle.${this.type}`) ? `npc.idle.${this.type}` : 'npc.idle.default');
           this.say(g.rng.pick(lines), 2.8);
         }
         if (this.anger > 1.5 && d < 10 && this.type !== 'granny' && this.type !== 'kid' && this.role !== 'boss-minion') {
           // bonk someone twice and they come after you
           this.state = 'chase';
           this.catcher = true;
-          this.say(this.type === 'neighbour' ? 'THAT\'S IT! YOU\'RE GOING DOWN!' : 'Right. That\'s it!', 2.5);
+          this.say(this.type === 'neighbour' ? t('npc.furious') : t('npc.angry'), 2.5);
         }
         break;
       case 'idle':
@@ -363,14 +366,14 @@ export class NPC {
         if (d < detect || this.alwaysChase) {
           this.target = p.clone();
           this.speedMul = 1;
-          if (this.bubbleCooldown < 0) { this.bubbleCooldown = g.rng.range(3, 6); this.say(g.rng.pick(CHASE_LINES[this.type] || CHASE_LINES.default), 2); }
+          if (this.bubbleCooldown < 0) { this.bubbleCooldown = g.rng.range(3, 6); this.say(g.rng.pick(list(has(`npc.chase.${this.type}`) ? `npc.chase.${this.type}` : 'npc.chase.default')), 2); }
         } else if (!this.target || this.timer < 0) {
           this.target = this.home.clone().add(new THREE.Vector3(g.rng.range(-10, 10), 0, g.rng.range(-10, 10)));
           this.timer = 3;
           this.speedMul = 0.5;
         }
         if (this.anger > 0) this.anger = Math.max(0, this.anger - dt * 0.1);
-        if (!this.alwaysChase && this.anger < 0.5 && this.catcher && this.role !== 'boss-minion') { this.state = 'wander'; this.catcher = false; this.say('Hmph. Not worth it.', 2); }
+        if (!this.alwaysChase && this.anger < 0.5 && this.catcher && this.role !== 'boss-minion') { this.state = 'wander'; this.catcher = false; this.say(t('npc.calm'), 2); }
         break;
       }
       case 'flee':
@@ -396,27 +399,3 @@ export class NPC {
     this.game.fx.dropBubble(this);
   }
 }
-
-const IDLE_LINES = {
-  default: ['Lovely weather for it.', 'Did I leave the oven on?', 'Is that animal wearing a hat?', 'I should really call my mother.', '*whistles badly*', 'Ugh, Mondays.'],
-  kid: ['I have CANDY and you can\'t have it!', 'Mom said no pets. Mom isn\'t here.', 'Do a trick! Do a trick!', 'I\'m gonna be a dinosaur when I grow up.', 'This lollipop is my best friend.'],
-  neighbour: ['My begonias!', 'If I see ONE more animal on my lawn…', 'I am writing a strongly worded letter.', 'Kids these days. Animals these days.', 'GERALD! The lawn!'],
-  officer: ['Nothing escapes Animal Control.', 'I have a net and I\'m not afraid to use it.', 'Report: suspicious floof spotted.', 'Twenty years on the job. Never lost a goat.'],
-  granny: ['Back in my day animals paid rent.', 'Oh what a sweet little monster.', 'Who wants a butterscotch?', 'My hip says rain.'],
-  mailman: ['Neither rain nor snow nor goats…', 'Why is it always the dogs?', 'Package for… "Occupant". Classic.'],
-  farmer: ['Them crops ain\'t gonna water themselves.', 'Where\'d all my sheep go?', 'Tractor\'s been makin\' that noise again.'],
-  chef: ['Mamma mia, the sauce!', 'Who stole my fish?!', 'Ze soufflé is RISING!'],
-  clown: ['Honk honk.', 'Wanna see a balloon giraffe? It\'s a sausage.', 'My shoes are size 47.'],
-  tourist: ['Is this the famous goat?', '*click* *click* *click*', 'Where is the gift shop?'],
-  astronaut: ['One small step for… was that a frog?', 'Houston, we have a floof.', 'Countdown in T-minus snack.'],
-  jogger: ['On your left!', 'Personal best! Probably!', 'Huff… huff… cardio…'],
-  professor: ['Knowledge is the greatest treat.', 'Hmm, fascinating specimen.', 'Pop quiz time!'],
-};
-const CHASE_LINES = {
-  default: ['HEY! Come back here!', 'Stop that animal!', 'Somebody grab it!'],
-  neighbour: ['GET OFF MY LAWN!', 'I\'LL TURN YOU INTO A RUG!', 'THAT WAS A PRIZE-WINNING GNOME!', 'You owe me a fence!'],
-  officer: ['Halt! In the name of Animal Control!', 'You\'re coming with me, fuzzball!', 'Suspect is fleeing on four legs!', 'Get the big net!'],
-  farmer: ['Git back in the pen!', 'Dagnabbit!'],
-  chef: ['MY FISH!', 'Zat is NOT on ze menu!'],
-};
-const GETUP_LINES = ['Ow. My dignity.', 'Did that just happen?', 'I need a lie-down.', 'Who raised you?!', 'I\'m calling my lawyer.', 'Not the face!', 'Ouchie.', 'I\'m OK!'];

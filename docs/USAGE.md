@@ -137,6 +137,20 @@ From level 4 onwards, levels can have mutators (more of them in later worlds): *
 *Pocket Pet*, *Disco Inferno*, *Butter Day* (slippery), *Explosive Melons*
 and *Sugar Rush* (everyone is faster).
 
+## Language
+
+The game is available in **English** and **Swedish** (svenska). On first start it
+uses your browser's language: Swedish if your browser prefers Swedish,
+otherwise English. Change it with the flag buttons in the top-right corner of
+the title screen, or in **Settings → Gameplay → Language**, where *Automatic*
+goes back to following the browser. Menus change at once. Text inside a level
+that is already running (objectives, people's lines) changes from the next
+level.
+
+The server operator can set the default for players who haven't chosen a
+language (`-default-language sv`), and a link can force one with `?lang=sv` or
+`?lang=en`.
+
 ## Settings
 
 * **Controls**: remap any action (click a slot, press a key or mouse button,
@@ -147,8 +161,8 @@ and *Sugar Rush* (everyone is faster).
 * **Sound**: music and sound effects on or off, and their volumes.
 * **Graphics**: quality preset (auto, low, medium, high, ultra), shadows,
   field of view and camera shake.
-* **Gameplay**: default camera (follow or FPV), touch controls and player
-  name.
+* **Gameplay**: language, default camera (follow or FPV), touch controls and
+  player name.
 
 *Auto* quality starts from the device's capabilities and then adjusts the
 render resolution to keep the frame rate smooth. On 4K screens the

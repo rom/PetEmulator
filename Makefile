@@ -48,6 +48,7 @@ lint: vet
 		for f in $$(find web/static \( -name '*.js' -o -name '*.mjs' \) -not -path 'web/static/vendor/*' 2>/dev/null); do \
 			node --check "$$f" || exit 1; \
 		done; echo "node --check: ok"; \
+		node scripts/check-i18n.mjs || exit 1; \
 	else echo "node not found; JavaScript syntax check skipped"; fi
 	@if command -v shellcheck >/dev/null 2>&1; then shellcheck scripts/*.sh deploy/selinux/build.sh; \
 	else echo "shellcheck not found; shell script check skipped"; fi

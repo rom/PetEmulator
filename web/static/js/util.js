@@ -70,7 +70,8 @@ export function fmtTime(sec) {
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
 
-export const fmtNum = (n) => Math.round(n).toLocaleString('en-US');
+// numbers follow the page language (<html lang>): 1,234 in English, 1 234 in Swedish
+export const fmtNum = (n) => Math.round(n).toLocaleString(document.documentElement.lang === 'sv' ? 'sv-SE' : 'en-GB');
 
 export function isFramed() {
   try { return window.self !== window.top; } catch { return true; }

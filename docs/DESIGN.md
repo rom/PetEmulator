@@ -116,6 +116,8 @@ index.html ── css/style.css (themes, responsive layout)
         ├── js/input.js      keyboard, mouse, pointer lock, touch, gamepad → actions
         ├── js/settings.js   settings, key bindings, progress (localStorage)
         ├── js/textures.js   canvas-generated textures
+        ├── js/i18n.js       translation lookup, language choice, DOM translation
+        ├── js/lang/*.js     text catalogues: en (reference), sv
         └── js/util.js       seeded RNG, maths and DOM helpers
 ```
 
@@ -198,6 +200,41 @@ send, and a master compressor.
   more. The pitch varies a little each time so repeats don't sound
   identical.
 
+### Languages (i18n)
+
+All text the player sees lives in language catalogues, `js/lang/en.js` and
+`js/lang/sv.js`, never in game code. `js/i18n.js` looks text up by key:
+
+* `t('hud.objective', { i: 1, n: 3 })` returns a string with `{placeholders}`
+  filled in. An entry can also be a function of its parameters, for grammar
+  that differs between languages (such as plurals).
+* `list('npc.idle.kid')` returns a list of lines, for random picks.
+* Static HTML is marked with `data-i18n`, `data-i18n-html` (catalogue text
+  only, never user input) and `data-i18n-attr="aria-label:key"`. It is
+  translated on load and whenever the language changes.
+* Data tables (pets, difficulties, mutators, bosses, NPC types) get getter
+  properties through `localise()`. Code keeps reading `PETS.goat.name` and
+  always gets the current language.
+
+The language is chosen in this order: the player's setting, `?lang=` in the
+URL, the server's `-default-language`, then `navigator.languages`, falling back
+to English. A key missing in a language falls back to English, then to the key
+itself, so a half-finished translation can't break the game.
+
+Levels choose flavour text (jokes, intros, delivery items) **by position** in
+the catalogue lists. That is why a level has the same layout and the same
+jokes in every language, and why every catalogue must keep the lists the same
+length. `scripts/check-i18n.mjs` (run by `make lint`) checks that every
+catalogue has the same keys and list lengths as the English one.
+
+Numbers use the language's format (`1,234` in English, `1 234` in Swedish),
+and so do dates in the top 10 list.
+
+To add a language: copy `js/lang/en.js` to `js/lang/<code>.js` and
+translate it, then import it in `js/i18n.js` and add it to `LANGUAGES`. Add the
+code to `config.Languages` in `internal/config/config.go` so that
+`-default-language` accepts it, then run `make lint`.
+
 ### Input
 
 Gameplay code asks for **actions** (`jump`, `attack`, …), never for keys.
@@ -234,8 +271,8 @@ property sets selected with `html[data-theme]`.
 
 * `make test`: Go unit tests for configuration parsing and validation,
   score tables, the HTTP handlers and headers, and the sandbox helpers.
-* `make lint`: `go vet`, `gofmt` and `node --check` on every client
-  module.
+* `make lint`: `go vet`, `gofmt`, `node --check` on every client module,
+  and the i18n catalogue check (`scripts/check-i18n.mjs`).
 * The client was also exercised with headless Chromium (Playwright): all 40
   levels for rotating pets, every boss, phone portrait and landscape, and a
   4K viewport, with checks for page errors. Debug helpers are available at

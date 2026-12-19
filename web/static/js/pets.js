@@ -4,52 +4,48 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { tex } from './textures.js';
 import { TAU, lerp } from './util.js';
+import { localise } from './i18n.js';
 
 export const PETS = {
   goat: {
-    name: 'Gary', species: 'Goat', blurb: 'Headbutts first, asks questions never. Will lick anything.',
-    adventure: 'Suburban vandalism with a side of tin cans', size: 1, radius: 0.5, speed: 7.2, sprint: 12, jump: 8.8,
+    size: 1, radius: 0.5, speed: 7.2, sprint: 12, jump: 8.8,
     doubleJump: false, hearts: 3, mass: 3, power: 1.35, voice: 'bleat', pitch: 1, grabRange: 2.6, sneak: 1,
-    attack: 'Headbutt', special: 'Rocket Ram', specialCost: 30, color: '#ece5d6', pattern: 'patches', food: 'tin can',
+    specialCost: 30, color: '#ece5d6', pattern: 'patches', food: 'tin can',
   },
   sheep: {
-    name: 'Shirley', species: 'Sheep', blurb: 'A fluffy cloud with legs and a sweater she knitted herself.',
-    adventure: 'Escaping the farm, one bounce at a time', size: 1, radius: 0.55, speed: 6.4, sprint: 10.5, jump: 8.4,
+    size: 1, radius: 0.55, speed: 6.4, sprint: 10.5, jump: 8.4,
     doubleJump: true, hearts: 4, mass: 2.5, power: 1.0, voice: 'baa', pitch: 1, grabRange: 2.2, sneak: 1,
-    attack: 'Fluff Bump', special: 'Wool Ball Roll', specialCost: 25, color: '#f6f3ec', pattern: 'plain', food: 'clover',
+    specialCost: 25, color: '#f6f3ec', pattern: 'plain', food: 'clover',
   },
   cat: {
-    name: 'Mr. Whiskers', species: 'Cat', blurb: 'Knocks things off tables professionally. Has nine lives (well, five hearts).',
-    adventure: 'Heists, high places and stolen fish', size: 1, radius: 0.4, speed: 7.8, sprint: 12.5, jump: 10.5,
+    size: 1, radius: 0.4, speed: 7.8, sprint: 12.5, jump: 10.5,
     doubleJump: true, hearts: 5, mass: 1.4, power: 0.95, voice: 'meow', pitch: 1, grabRange: 2.2, sneak: 0.8,
-    attack: 'Claw Swipe', special: 'Pounce', specialCost: 20, color: '#e8964a', pattern: 'tabby', food: 'fish',
+    specialCost: 20, color: '#e8964a', pattern: 'tabby', food: 'fish',
   },
   kitten: {
-    name: 'Pickles', species: 'Kitten', blurb: 'Tiny. Fluffy. Weaponised cuteness. Humans cannot resist.',
-    adventure: 'Being adorable at people until they give up', size: 0.62, radius: 0.3, speed: 7, sprint: 11.5, jump: 8.6,
+    size: 0.62, radius: 0.3, speed: 7, sprint: 11.5, jump: 8.6,
     doubleJump: true, hearts: 3, mass: 0.7, power: 0.7, voice: 'meow', pitch: 1.6, grabRange: 1.8, sneak: 0.55,
-    attack: 'Tiny Swipe', special: 'Cute Overload', specialCost: 30, color: '#9aa1ab', pattern: 'tabby', food: 'milk',
+    specialCost: 30, color: '#9aa1ab', pattern: 'tabby', food: 'milk',
   },
   dog: {
-    name: 'Sir Barksalot', species: 'Dog', blurb: 'A very good boy. The best boy. Possibly the fastest boy.',
-    adventure: 'Fetch quests, mail carriers and the eternal squirrel', size: 1, radius: 0.48, speed: 8.4, sprint: 13.6, jump: 8.4,
+    size: 1, radius: 0.48, speed: 8.4, sprint: 13.6, jump: 8.4,
     doubleJump: false, hearts: 4, mass: 2.6, power: 1.15, voice: 'bark', pitch: 1, grabRange: 2.4, sneak: 1.1,
-    attack: 'Tackle', special: 'MEGA BARK', specialCost: 35, color: '#d9a55a', pattern: 'plain', food: 'bone',
+    specialCost: 35, color: '#d9a55a', pattern: 'plain', food: 'bone',
   },
   puppy: {
-    name: 'Biscuit', species: 'Puppy', blurb: 'Has never once walked when running was an option. Chews shoes.',
-    adventure: 'Zoomies, socks and finding a forever home', size: 0.66, radius: 0.32, speed: 7.6, sprint: 12.2, jump: 7.8,
+    size: 0.66, radius: 0.32, speed: 7.6, sprint: 12.2, jump: 7.8,
     doubleJump: false, hearts: 3, mass: 0.9, power: 0.8, voice: 'yip', pitch: 1.2, grabRange: 1.9, sneak: 0.8,
-    attack: 'Puppy Pounce', special: 'Zoomies', specialCost: 30, color: '#f4efe6', pattern: 'spots', food: 'sausage',
+    specialCost: 30, color: '#f4efe6', pattern: 'spots', food: 'sausage',
   },
   frog: {
-    name: 'Sir Hops-a-Lot', species: 'Frog', blurb: 'A gentleman in a top hat with a tongue longer than his CV.',
-    adventure: 'Ponds, flies and very, very high places', size: 0.7, radius: 0.34, speed: 6, sprint: 9.5, jump: 13.5,
+    size: 0.7, radius: 0.34, speed: 6, sprint: 9.5, jump: 13.5,
     doubleJump: false, hearts: 3, mass: 0.8, power: 0.85, voice: 'ribbit', pitch: 1, grabRange: 7, sneak: 0.9,
-    attack: 'Tongue Lash', special: 'Mega Hop', specialCost: 25, color: '#5fbf3f', pattern: 'frog', food: 'fly',
+    specialCost: 25, color: '#5fbf3f', pattern: 'frog', food: 'fly',
   },
 };
 export const PET_IDS = Object.keys(PETS);
+// names, descriptions and ability names come from the language catalogue
+for (const id of PET_IDS) localise(PETS[id], `pets.${id}`, ['name', 'species', 'full', 'blurb', 'adventure', 'attack', 'special']);
 
 const TINTS = {
   natural: null, gold: '#e8b54a', choc: '#6b4226', midnight: '#2b2f3a', pink: '#ff8fc4', mint: '#8fe3c4', rainbow: 'rainbow',
