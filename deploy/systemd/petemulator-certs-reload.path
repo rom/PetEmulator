@@ -1,0 +1,14 @@
+# Reloads PetEmulator when its TLS certificate changes (e.g. after a
+# Let's Encrypt renewal). The server also notices changed files by itself
+# within seconds; this unit makes the reload immediate.
+# Enable with: systemctl enable --now petemulator-certs-reload.path
+[Unit]
+Description=Watch the PetEmulator TLS certificate for changes
+
+[Path]
+PathChanged=/etc/petemulator/tls/fullchain.pem
+PathChanged=/etc/petemulator/tls/privkey.pem
+Unit=petemulator-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target
