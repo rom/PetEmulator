@@ -346,7 +346,12 @@ export class NPC {
           const lines = this.lines || IDLE_LINES[this.type] || IDLE_LINES.default;
           this.say(g.rng.pick(lines), 2.8);
         }
-        if (this.anger > 1.5 && d < 10 && this.type !== 'granny' && this.type !== 'kid') this.state = 'chase';
+        if (this.anger > 1.5 && d < 10 && this.type !== 'granny' && this.type !== 'kid' && this.role !== 'boss-minion') {
+          // bonk someone twice and they come after you
+          this.state = 'chase';
+          this.catcher = true;
+          this.say(this.type === 'neighbour' ? 'THAT\'S IT! YOU\'RE GOING DOWN!' : 'Right. That\'s it!', 2.5);
+        }
         break;
       case 'idle':
         this.target = null;
@@ -365,6 +370,7 @@ export class NPC {
           this.speedMul = 0.5;
         }
         if (this.anger > 0) this.anger = Math.max(0, this.anger - dt * 0.1);
+        if (!this.alwaysChase && this.anger < 0.5 && this.catcher && this.role !== 'boss-minion') { this.state = 'wander'; this.catcher = false; this.say('Hmph. Not worth it.', 2); }
         break;
       }
       case 'flee':

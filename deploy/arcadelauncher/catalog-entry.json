@@ -42,7 +42,7 @@
   "controls": [
     {
       "keys": "W A S D / Arrows",
-      "action": "Move"
+      "action": "Move (Shift: sprint)"
     },
     {
       "keys": "Mouse",
@@ -53,31 +53,35 @@
       "action": "Jump"
     },
     {
-      "keys": "Shift",
-      "action": "Sprint"
+      "keys": "J / Left click",
+      "action": "Attack (headbutt, bark, swipe, tongue…)"
     },
     {
-      "keys": "E",
-      "action": "Action (headbutt, bark, meow, croak...)"
-    },
-    {
-      "keys": "Q",
+      "keys": "Q / Right click",
       "action": "Special move"
     },
     {
+      "keys": "E",
+      "action": "Talk / interact"
+    },
+    {
       "keys": "F",
-      "action": "Lick / grab"
+      "action": "Lick / grab / throw"
+    },
+    {
+      "keys": "T",
+      "action": "Cute trick"
     },
     {
       "keys": "R",
-      "action": "Ragdoll"
+      "action": "Ragdoll flop"
     },
     {
       "keys": "V",
       "action": "Camera: first person / follow"
     },
     {
-      "keys": "1 2 3",
+      "keys": "1 2 3 4",
       "action": "Quiz answers"
     },
     {
@@ -91,9 +95,9 @@
     "left": "KeyA",
     "right": "KeyD",
     "a": "Space",
-    "b": "KeyE",
+    "b": "KeyJ",
     "x": "KeyQ",
-    "y": "KeyV",
+    "y": "KeyE",
     "start": "Enter",
     "select": "Escape"
   },

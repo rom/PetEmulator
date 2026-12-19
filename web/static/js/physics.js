@@ -99,7 +99,7 @@ export class Physics {
   // Push a sphere out of the ground and the static boxes. Returns info about
   // the contact so callers can detect landing, walls and hard impacts.
   collideSphere(pos, vel, radius, restitution = 0.2, friction = 0, dt = 0) {
-    const res = { ground: false, wall: false, hitSpeed: 0, normal: null, ceiling: false };
+    const res = { ground: false, wall: false, hitSpeed: 0, normal: null, ceiling: false, groundTag: null, wallTag: null };
     const floor = this.inWater(pos) ? -1.2 : 0;
     if (pos.y - radius < floor) {
       pos.y = floor + radius;
@@ -139,9 +139,9 @@ export class Physics {
         const k = (1 + restitution * this.bounciness) * vn;
         vel.x -= k * dx; vel.y -= k * dy; vel.z -= k * dz;
       }
-      if (dy > 0.6) res.ground = true;
+      if (dy > 0.6) { res.ground = true; if (b.tag) res.groundTag = b.tag; }
       else if (dy < -0.6) res.ceiling = true;
-      else { res.wall = true; res.normal = new THREE.Vector3(dx, dy, dz); }
+      else { res.wall = true; res.normal = new THREE.Vector3(dx, dy, dz); if (b.tag) res.wallTag = b.tag; }
     }
     if (res.ground && friction && dt) {
       const f = Math.exp(-friction * dt / this.slippery);

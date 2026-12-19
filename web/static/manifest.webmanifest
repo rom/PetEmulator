@@ -1,0 +1,11 @@
+{
+  "name": "PetEmulator",
+  "short_name": "PetEmulator",
+  "description": "Be the pet. Cause the chaos.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1d3b2a",
+  "theme_color": "#7ed957",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
