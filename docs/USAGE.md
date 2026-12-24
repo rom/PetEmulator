@@ -142,13 +142,12 @@ and *Sugar Rush* (everyone is faster).
 The game is available in **English** and **Swedish** (svenska). On first start it
 uses your browser's language: Swedish if your browser prefers Swedish,
 otherwise English. Change it with the flag buttons in the top-right corner of
-the title screen, or in **Settings → Gameplay → Language**, where *Automatic*
-goes back to following the browser. Menus change at once. Text inside a level
-that is already running (objectives, people's lines) changes from the next
-level.
+every menu, or in **Settings → Gameplay → Language**, where *Automatic*
+goes back to following the browser. Menus change at once. People's lines in a
+level that is already running change from the next level.
 
-The server operator can set the default for players who haven't chosen a
-language (`-default-language sv`), and a link can force one with `?lang=sv` or
+The server operator can set the language for browsers that prefer neither
+(`-default-language sv`), and a link can force one with `?lang=sv` or
 `?lang=en`.
 
 ## Settings

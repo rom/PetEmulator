@@ -155,7 +155,7 @@ every environment variable.
 | `-default-difficulty` | `defaultDifficulty` | `PETEMULATOR_DEFAULT_DIFFICULTY` | `normal` | preselected difficulty: super-easy, easy, normal, hard, super-hard, insane |
 | `-default-pet` | `defaultPet` | `PETEMULATOR_DEFAULT_PET` | `goat` | preselected pet: goat, sheep, cat, kitten, dog, puppy, frog |
 | `-default-camera` | `defaultCamera` | `PETEMULATOR_DEFAULT_CAMERA` | `follow` | initial camera: follow (third person) or fpv (first person) |
-| `-default-language` | `defaultLanguage` | `PETEMULATOR_DEFAULT_LANGUAGE` | `auto` | client language: auto (from the browser), en (English) or sv (Swedish) |
+| `-default-language` | `defaultLanguage` | `PETEMULATOR_DEFAULT_LANGUAGE` | `auto` | language for browsers that prefer neither: auto (= English), en or sv |
 | `-start-level-unlocked` | `startLevelUnlocked` | `PETEMULATOR_START_LEVEL_UNLOCKED` | `1` | levels 1..N are unlocked for new players, 1-40 (40 = demo mode) |
 | `-music` | `music` | `PETEMULATOR_MUSIC` | `true` | music enabled by default |
 | `-sfx` | `sfx` | `PETEMULATOR_SFX` | `true` | sound effects enabled by default |

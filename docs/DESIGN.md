@@ -217,7 +217,7 @@ All text the player sees lives in language catalogues, `js/lang/en.js` and
   always gets the current language.
 
 The language is chosen in this order: the player's setting, `?lang=` in the
-URL, the server's `-default-language`, then `navigator.languages`, falling back
+URL, `navigator.languages`, then the server's `-default-language`, falling back
 to English. A key missing in a language falls back to English, then to the key
 itself, so a half-finished translation can't break the game.
 

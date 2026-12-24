@@ -9,7 +9,8 @@ import {
   settings, saveSettings, resetSettings, applyServerDefaults, ACTION_IDS, actionLabel, DEFAULT_KEYS, THEME_IDS, FUR_TINT_IDS,
   keyLabel, petProgress, saveProgress, levelGains, rankFor,
 } from './settings.js';
-import { t, list, LANGUAGES, setLanguage, resolveLanguage, onLanguage, missingKeys } from './i18n.js';
+import { mountFlags, showFlags } from './langflags.js';
+import { t, list, lang, LANGUAGES, setLanguage, resolveLanguage, onLanguage, missingKeys } from './i18n.js';
 import { PETS, PET_IDS } from './pets.js';
 import { DIFFICULTIES, difficulty, makeLevel, MUTATORS, BOSSES } from './levels.js';
 import { $, $$, el, fmtNum, fmtTime, isFramed } from './util.js';
@@ -28,11 +29,11 @@ function show(id, { push = true } = {}) {
   if (push && current && current !== id && current !== 'loading') backStack.push(current);
   for (const s of $$('.screen')) s.classList.toggle('show', s.id === id);
   current = id;
+  showFlags(id !== 'hud');
   document.body.dataset.screen = id;
   if (id === 'select') renderSelect();
   if (id === 'scores') renderScores(selected.diff);
   if (id === 'settings') renderSettings('controls');
-  if (id === 'title') renderLangSwitch();
   if (id === 'help') renderHelp();
   const first = $(`#${id} .btn.primary, #${id} button`);
   if (first && !matchMedia('(pointer: coarse)').matches) setTimeout(() => first.focus({ preventScroll: true }), 30);
@@ -128,11 +129,38 @@ function play() {
   show('hud', { push: false });
   for (const s of $$('.screen')) s.classList.remove('show');
   current = 'game';
+  showFlags(false);
   document.body.dataset.screen = 'game';
   run.levelStarted = performance.now();
   game.startLevel(run.def, run, petProgress(run.pet));
   input.enabled = true;
   input.requestLock();
+}
+
+// the result screens' texts, again after a change of language
+function renderComplete() {
+  const { s, gains, xp } = run.done;
+  $('#done-title').textContent = `${run.def.title}`;
+  const row = (k, v) => el('div', { class: 'stat-row' }, el('span', { text: k }), el('b', { text: v }));
+  $('#done-stats').replaceChildren(
+    row(t('complete.chaos'), fmtNum(s.chaos)), row(t('complete.timeBonus'), '+' + fmtNum(s.timeBonus)), row(t('complete.heartBonus'), '+' + fmtNum(s.heartBonus)),
+    row(t('complete.levelScore'), fmtNum(s.levelScore)), row(t('complete.totalScore'), fmtNum(run.score)));
+  $('#done-gains').replaceChildren(
+    el('span', { class: 'gain', text: t('complete.xp', { n: fmtNum(gains.xp) }) }), el('span', { class: 'gain', text: t('complete.stamina', { n: gains.stamina }) }), el('span', { class: 'gain', text: t('complete.strength', { n: gains.strength }) }),
+    el('span', { class: 'gain rank', text: rankFor(xp) }));
+  const last = run.level >= 40;
+  $('#next-btn').textContent = last ? t('complete.finish') : t('complete.next');
+}
+function renderFailed() {
+  $('#fail-reason').textContent = t(run.failReason);
+  $('#fail-info').textContent = run.continues > 0 ? t('failed.continues', { n: run.continues, score: fmtNum(run.score) }) : t('failed.noContinues');
+  $('#retry-btn').disabled = run.continues <= 0;
+}
+function renderGameOver() {
+  $('#go-kicker').textContent = run.victory ? t('gameover.victory') : t('gameover.kicker');
+  $('#go-score').textContent = t('gameover.points', { score: fmtNum(run.score) });
+  $('#go-info').textContent = t('gameover.info', { pet: PETS[run.pet].full, diff: run.diff.name, n: run.level, xp: fmtNum(run.xp) });
+  $('#submit-status').textContent = run.status();
 }
 
 const ui = {
@@ -149,16 +177,8 @@ const ui = {
     run.xp += gains.xp;
     prog.best = Math.max(prog.best || 0, run.score);
     saveProgress();
-    $('#done-title').textContent = `${run.def.title}`;
-    const row = (k, v) => el('div', { class: 'stat-row' }, el('span', { text: k }), el('b', { text: v }));
-    $('#done-stats').replaceChildren(
-      row(t('complete.chaos'), fmtNum(s.chaos)), row(t('complete.timeBonus'), '+' + fmtNum(s.timeBonus)), row(t('complete.heartBonus'), '+' + fmtNum(s.heartBonus)),
-      row(t('complete.levelScore'), fmtNum(s.levelScore)), row(t('complete.totalScore'), fmtNum(run.score)));
-    $('#done-gains').replaceChildren(
-      el('span', { class: 'gain', text: t('complete.xp', { n: fmtNum(gains.xp) }) }), el('span', { class: 'gain', text: t('complete.stamina', { n: gains.stamina }) }), el('span', { class: 'gain', text: t('complete.strength', { n: gains.strength }) }),
-      el('span', { class: 'gain rank', text: rankFor(prog.xp) }));
-    const last = run.level >= 40;
-    $('#next-btn').textContent = last ? t('complete.finish') : t('complete.next');
+    run.done = { s, gains, xp: prog.xp };
+    renderComplete();
     audio.sfx('levelup');
     show('complete', { push: false });
     audio.playSong('menu', run.level);
@@ -167,9 +187,8 @@ const ui = {
     input.enabled = false;
     input.releaseLock();
     hud.showHud(false);
-    $('#fail-reason').textContent = reason;
-    $('#fail-info').textContent = run.continues > 0 ? t('failed.continues', { n: run.continues, score: fmtNum(run.score) }) : t('failed.noContinues');
-    $('#retry-btn').disabled = run.continues <= 0;
+    run.failReason = reason;
+    renderFailed();
     show('failed', { push: false });
   },
   pauseMenu() { pause(); },
@@ -190,6 +209,7 @@ function renderPauseInfo() {
 function resume() {
   for (const s of $$('.screen')) s.classList.remove('show');
   current = 'game';
+  showFlags(false);
   document.body.dataset.screen = 'game';
   hud.showHud(true);
   input.enabled = true;
@@ -209,11 +229,10 @@ function endRun(victory) {
   input.enabled = false;
   hud.showHud(false);
   game.showcase(run.pet);
-  $('#go-kicker').textContent = victory ? t('gameover.victory') : t('gameover.kicker');
-  $('#go-score').textContent = t('gameover.points', { score: fmtNum(run.score) });
-  $('#go-info').textContent = t('gameover.info', { pet: PETS[run.pet].full, diff: run.diff.name, n: run.level, xp: fmtNum(run.xp) });
+  run.victory = victory;
+  run.status = () => (run.score > 0 ? '' : t('gameover.scoreFirst'));
+  renderGameOver();
   $('#name-input').value = settings.name || '';
-  $('#submit-status').textContent = run.score > 0 ? '' : t('gameover.scoreFirst');
   $('#name-form').classList.toggle('hidden', run.score <= 0 || !server.scoreSubmit);
   run.submitted = false;
   show('gameover', { push: false });
@@ -228,8 +247,8 @@ async function submitScore(e) {
   if (!name) return;
   settings.name = name;
   saveSettings();
-  const status = $('#submit-status');
-  status.textContent = t('gameover.submitting');
+  const status = (text) => { run.status = text; $('#submit-status').textContent = text(); };
+  status(() => t('gameover.submitting'));
   try {
     const res = await fetch('api/scores', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -238,11 +257,11 @@ async function submitScore(e) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || res.statusText);
     run.submitted = true;
-    status.textContent = data.rank ? t('gameover.placed', { rank: data.rank, diff: run.diff.name }) : t('gameover.notPlaced');
+    status(() => (data.rank ? t('gameover.placed', { rank: data.rank, diff: run.diff.name }) : t('gameover.notPlaced')));
     selected.diff = run.diff.id;
     audio.sfx(data.rank ? 'fanfare' : 'click');
   } catch (err) {
-    status.textContent = t('gameover.failed', { error: err.message });
+    status(() => t('gameover.failed', { error: err.message }));
   }
 }
 
@@ -360,21 +379,26 @@ function applyLanguage() {
   setLanguage(resolveLanguage(settings.language, server.defaultLanguage));
 }
 
-// a one-tap language switch on the title screen
-function renderLangSwitch() {
-  const box = $('#lang-switch');
-  if (!box) return;
-  const cur = document.documentElement.lang;
-  box.replaceChildren(...LANGUAGES.map((l) => el('button', {
-    class: 'btn small lang' + (l.id === cur ? ' on' : ''), lang: l.id, 'aria-pressed': l.id === cur ? 'true' : 'false', title: l.name,
-    onclick: () => { settings.language = l.id; saveSettings(); applyLanguage(); },
-  }, `${l.flag} ${l.name}`)));
+const FLAGS = {
+  en: '<svg viewBox="0 0 60 30"><clipPath id="uj"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><path fill="#012169" d="M0,0 h60 v30 h-60 z"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uj)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  sv: '<svg viewBox="0 0 16 10"><path fill="#006AA7" d="M0,0 h16 v10 h-16 z"/><path fill="#FECC02" d="M5,0 h2 v10 h-2 z M0,4 h16 v2 h-16 z"/></svg>',
+};
+function pickLanguage(id) {
+  settings.language = id;
+  saveSettings();
+  applyLanguage();
+  if (current === 'settings') renderSettings(settingsTab);
 }
 
 // text that was built in code follows a language change at once
 function onLanguageChanged() {
   if (server.title && server.title !== 'PetEmulator') $('#tagline').textContent = server.title;
-  renderLangSwitch();
+  if (run && run.def) {
+    // the same level again, for its texts
+    const L = makeLevel(run.level, run.pet);
+    Object.assign(run.def, { title: L.title, worldName: L.worldName, intro: L.intro });
+    run.def.objectives.forEach((o, i) => { o.text = L.objectives[i].text; });
+  }
   switch (current) {
     case 'select': renderSelect(); break;
     case 'settings': renderSettings(settingsTab); break;
@@ -382,6 +406,9 @@ function onLanguageChanged() {
     case 'scores': renderScores(selected.diff); break;
     case 'briefing': if (run) briefing(); break;
     case 'pause': renderPauseInfo(); break;
+    case 'complete': renderComplete(); break;
+    case 'failed': renderFailed(); break;
+    case 'gameover': renderGameOver(); break;
   }
   if (backStack.includes('pause')) renderPauseInfo();
   if (game && game.running) hud.objectives(game.objectives, game.objIndex);
@@ -484,6 +511,7 @@ async function boot() {
   applyServerDefaults(server);
   applyLanguage();
   onLanguage(onLanguageChanged);
+  mountFlags({ names: Object.fromEntries(LANGUAGES.map((l) => [l.id, l.name])), draw: (l) => FLAGS[l], current: lang, onChange: onLanguage, pick: pickLanguage });
   selected.pet = PETS[settings.pet] ? settings.pet : 'goat';
   selected.diff = difficulty(settings.difficulty).id;
   selected.level = Math.min(unlockedFor(selected.pet), 40);
