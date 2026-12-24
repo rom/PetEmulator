@@ -72,18 +72,17 @@ export function locale() { return (LANGUAGES.find((l) => l.id === current) || LA
 /** Format a number for the current language (1 234 in Swedish, 1,234 in English). */
 export function num(n) { return Math.round(n).toLocaleString(locale()); }
 
-/** Pick the language: an explicit choice, then ?lang=, then the server default, then the browser. */
+/** Pick the language: an explicit choice, then ?lang=, then the browser, then the server default. */
 export function resolveLanguage(choice, serverDefault) {
   const ok = (l) => l && CATALOGUES[l];
   if (choice && choice !== 'auto' && ok(choice)) return choice;
   const q = new URLSearchParams(location.search).get('lang');
   if (ok(q)) return q;
-  if (serverDefault && serverDefault !== 'auto' && ok(serverDefault)) return serverDefault;
   for (const l of navigator.languages || [navigator.language || 'en']) {
     const base = String(l).toLowerCase().split('-')[0];
     if (ok(base)) return base;
   }
-  return 'en';
+  return ok(serverDefault) ? serverDefault : 'en';
 }
 
 export function setLanguage(id) {

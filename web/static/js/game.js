@@ -365,7 +365,7 @@ export class Game {
     this.fx.addShake(0.5);
     this.ui.flash();
     if (push) p.startRagdoll(push, 8, 1.3);
-    if (this.hearts <= 0) { this.hearts = 0; this.fail(t('failed.outOfHearts')); }
+    if (this.hearts <= 0) { this.hearts = 0; this.fail('failed.outOfHearts'); }
   }
 
   onTrick() {
@@ -486,7 +486,7 @@ export class Game {
 
     if (this.state === 'play') {
       this.timeLeft -= dt;
-      if (this.timeLeft <= 0) { this.timeLeft = 0; this.fail(t('failed.timeUp')); }
+      if (this.timeLeft <= 0) { this.timeLeft = 0; this.fail('failed.timeUp'); }
     }
     this.comboTimer -= dt;
     if (this.comboTimer <= 0) this.combo = 0;
